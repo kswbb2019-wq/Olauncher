@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-01T04:55:03.510Z",
+  "updatedAt": "2026-12-01T09:39:41.954Z",
   "tasks": [
     { "id": "2026-11-16-hwaktong-1", "date": "2026-11-16", "time": null, "title": "확통 1h (1/2)", "note": "학원 과제", "tag": "3주전", "done": true, "deleted": false, "updatedAt": "2026-11-16T15:09:45.047Z" },
     { "id": "2026-11-16-hwaktong-2", "date": "2026-11-16", "time": null, "title": "확통 1h (2/2)", "note": "학원 과제", "tag": "3주전", "done": true, "deleted": false, "updatedAt": "2026-11-16T15:09:45.386Z" },
@@ -36,7 +36,7 @@
     { "id": "2026-12-05-hwabeop-1", "date": "2026-11-30", "time": null, "title": "영어 1h (1/2)", "note": "학원 과제", "tag": "1주전", "done": true, "deleted": false, "updatedAt": "2026-11-30T04:28:45.000Z" },
     { "id": "2026-12-06-hwabeop-1", "date": "2026-11-30", "time": null, "title": "영어 1h", "note": "학원 과제", "tag": "1주전", "done": true, "deleted": false, "updatedAt": "2026-11-30T11:49:01.000Z" },
     { "id": "2026-11-28-hwabeop-1", "date": "2026-12-01", "time": null, "title": "윤사 1h", "note": "문제풀이 후 마무리 암기", "tag": "1주전", "done": true, "deleted": false, "updatedAt": "2026-12-01T03:48:11.568Z" },
-    { "id": "2026-12-02-yunsa-1", "date": "2026-12-01", "time": null, "title": "윤사 1h", "note": "문제풀이 후 마무리 암기", "tag": "1주전", "done": false, "deleted": false, "updatedAt": "2026-12-01T04:45:54.000Z" },
+    { "id": "2026-12-02-yunsa-1", "date": "2026-12-01", "time": null, "title": "윤사 1h", "note": "문제풀이 후 마무리 암기", "tag": "1주전", "done": true, "deleted": false, "updatedAt": "2026-12-01T09:39:33.380Z" },
     { "id": "2026-12-02-yunsa-2", "date": "2026-12-01", "time": null, "title": "윤사 1h", "note": "문제풀이 후 마무리 암기", "tag": "1주전", "done": true, "deleted": false, "updatedAt": "2026-12-01T04:44:05.000Z" },
     { "id": "2026-12-06-yunsa-1", "date": "2026-12-01", "time": null, "title": "윤사 1h", "note": "문제풀이 후 마무리 암기", "tag": "1주전", "done": false, "deleted": false, "updatedAt": "2026-12-01T04:45:54.000Z" },
     { "id": "2026-11-22-yebi-1", "date": "2026-12-01", "time": null, "title": "윤사 1h", "note": "문제풀이 후 마무리 암기", "tag": "1주전", "done": false, "deleted": false, "updatedAt": "2026-12-01T04:45:54.000Z" },
