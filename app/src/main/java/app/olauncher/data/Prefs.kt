@@ -56,6 +56,7 @@ class Prefs(context: Context) {
     private val TASK_LOCAL_REVISION = "TASK_LOCAL_REVISION"
     private val TASK_SYNCED_REVISION = "TASK_SYNCED_REVISION"
     private val TASKS_ON_HOME = "TASKS_ON_HOME"
+    private val ALBUM_ART_BACKGROUND = "ALBUM_ART_BACKGROUND"
     private val PRO_MESSAGE_SHOWN = "PRO_MESSAGE_SHOWN"
     private val HIDE_SET_DEFAULT_LAUNCHER = "HIDE_SET_DEFAULT_LAUNCHER"
     private val SCREEN_TIME_LAST_UPDATED = "SCREEN_TIME_LAST_UPDATED"
@@ -298,6 +299,11 @@ class Prefs(context: Context) {
     var showTasksOnHome: Boolean
         get() = prefs.getBoolean(TASKS_ON_HOME, true)
         set(value) = prefs.edit { putBoolean(TASKS_ON_HOME, value) }
+
+    // Cover of the playing song behind the home screen (needs notification access)
+    var albumArtBackground: Boolean
+        get() = prefs.getBoolean(ALBUM_ART_BACKGROUND, false)
+        set(value) = prefs.edit { putBoolean(ALBUM_ART_BACKGROUND, value) }
 
     // Home slot (1-8) to folder, as JSON. A folder shows instead of the slot's app,
     // whose own prefs are left as they are

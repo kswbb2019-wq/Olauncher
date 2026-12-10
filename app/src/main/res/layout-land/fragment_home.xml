@@ -8,6 +8,15 @@
     android:orientation="vertical"
     tools:context=".ui.HomeFragment">
 
+    <!-- Cover of the song playing now, under everything; shown by HomeFragment -->
+    <ImageView
+        android:id="@+id/albumArt"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
     <!-- Placeholder layout for locking screen-->
     <FrameLayout
         android:id="@+id/lock"

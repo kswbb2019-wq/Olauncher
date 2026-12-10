@@ -244,4 +244,6 @@
     <string name="tasks_title_needed">Enter a title</string>
     <string name="tasks_list_view">List</string>
     <string name="tasks_calendar_view">Calendar</string>
+    <string name="album_art_background">Album cover background</string>
+    <string name="album_art_allow_access">Allow notification access for My Launcher, then turn this on again</string>
 </resources>
