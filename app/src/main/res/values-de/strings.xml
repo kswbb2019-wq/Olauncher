@@ -214,4 +214,6 @@
     <string name="tasks_title_needed">Gib einen Titel ein</string>
     <string name="tasks_list_view">Liste</string>
     <string name="tasks_calendar_view">Kalender</string>
+    <string name="album_art_background">Album-Cover als Hintergrund</string>
+    <string name="album_art_allow_access">Erlaube My Launcher den Benachrichtigungszugriff und schalte es dann erneut ein</string>
 </resources>

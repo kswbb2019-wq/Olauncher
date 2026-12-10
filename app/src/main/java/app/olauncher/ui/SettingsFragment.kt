@@ -42,6 +42,7 @@ import app.olauncher.helper.openUrl
 import app.olauncher.helper.rateApp
 import app.olauncher.helper.setPlainWallpaper
 import app.olauncher.helper.shareApp
+import app.olauncher.helper.NowPlaying
 import app.olauncher.helper.OlDialog
 import app.olauncher.helper.showPopupMenu
 import app.olauncher.helper.showStatusBar
@@ -90,6 +91,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         populateBoldFont()
         populateThemeJson()
         populateTasks()
+        populateAlbumArt()
         populateAlignment()
         populateStatusBar()
         populateDateTime()
@@ -124,6 +126,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             R.id.boldFont -> toggleBoldFont()
             R.id.themeJson -> showThemeJsonDialog()
             R.id.tasksSettings -> findNavController().navigate(R.id.action_settingsFragment_to_taskSettingsFragment)
+            R.id.albumArtBackground -> toggleAlbumArt()
 
             R.id.swipeLeftApp -> showAppListIfEnabled(Constants.FLAG_SET_SWIPE_LEFT_APP)
             R.id.swipeRightApp -> showAppListIfEnabled(Constants.FLAG_SET_SWIPE_RIGHT_APP)
@@ -191,6 +194,7 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         binding.boldFont.setOnClickListener(this)
         binding.themeJson.setOnClickListener(this)
         binding.tasksSettings.setOnClickListener(this)
+        binding.albumArtBackground.setOnClickListener(this)
 
         binding.share.setOnClickListener(this)
         binding.rate.setOnClickListener(this)
@@ -610,6 +614,25 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
 
     private fun populateBoldFont() {
         binding.boldFont.text = getString(if (prefs.boldFont) R.string.on else R.string.off)
+    }
+
+    // Turning it on first needs notification access, granted in system settings
+    private fun toggleAlbumArt() {
+        if (!prefs.albumArtBackground && !NowPlaying.hasAccess(requireContext())) {
+            requireContext().showToast(getString(R.string.album_art_allow_access), Toast.LENGTH_LONG)
+            try {
+                startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+            return
+        }
+        prefs.albumArtBackground = !prefs.albumArtBackground
+        populateAlbumArt()
+    }
+
+    private fun populateAlbumArt() {
+        binding.albumArtBackground.text = getString(if (prefs.albumArtBackground) R.string.on else R.string.off)
     }
 
     private fun populateTasks() {

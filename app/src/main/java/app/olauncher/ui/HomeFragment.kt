@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.LauncherApps
 import android.content.res.Configuration
 import android.graphics.Paint
+import android.graphics.PorterDuff
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
@@ -22,6 +23,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.graphics.ColorUtils
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.core.view.setPadding
@@ -40,11 +42,13 @@ import app.olauncher.data.TaskDates
 import app.olauncher.data.TaskMerge
 import app.olauncher.data.TaskRepository
 import app.olauncher.databinding.FragmentHomeBinding
+import app.olauncher.helper.NowPlaying
 import app.olauncher.helper.TaskSync
 import app.olauncher.helper.appUsagePermissionGranted
 import app.olauncher.helper.dpToPx
 import app.olauncher.helper.expandNotificationDrawer
 import app.olauncher.helper.getChangedAppTheme
+import app.olauncher.helper.getColorFromAttr
 import app.olauncher.helper.getUserHandleFromString
 import app.olauncher.helper.isPackageInstalled
 import app.olauncher.helper.openAlarmApp
@@ -64,6 +68,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
     private lateinit var viewModel: MainViewModel
     private lateinit var deviceManager: DevicePolicyManager
     private var theme = LauncherTheme.DEFAULT
+    private var nowPlaying: NowPlaying? = null
 
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
@@ -92,6 +97,7 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
 
     override fun onResume() {
         super.onResume()
+        showAlbumArt()
         populateHomeScreen(false)
         populateTasks()
         TaskSync.syncIfStale(requireContext())
@@ -827,6 +833,27 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
                 textOnClick(view)
             }
         }
+    }
+
+    override fun onPause() {
+        nowPlaying?.stop()
+        nowPlaying = null
+        super.onPause()
+    }
+
+    // The playing song's cover behind home, slightly veiled so the text stays readable
+    private fun showAlbumArt() {
+        binding.albumArt.isVisible = false
+        if (!prefs.albumArtBackground) return
+        binding.albumArt.setColorFilter(
+            ColorUtils.setAlphaComponent(requireContext().getColorFromAttr(R.attr.primaryInverseColor), 0x66),
+            PorterDuff.Mode.SRC_ATOP
+        )
+        nowPlaying = NowPlaying(requireContext()) { cover ->
+            val view = _binding?.albumArt ?: return@NowPlaying
+            view.setImageBitmap(cover)
+            view.isVisible = cover != null
+        }.also { it.start() }
     }
 
     override fun onDestroyView() {
