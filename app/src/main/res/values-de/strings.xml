@@ -216,4 +216,14 @@
     <string name="tasks_calendar_view">Kalender</string>
     <string name="album_art_background">Album-Cover als Hintergrund</string>
     <string name="album_art_allow_access">Erlaube My Launcher den Benachrichtigungszugriff und schalte es dann erneut ein</string>
+    <string name="album_art_style">Album-Cover-Stil</string>
+    <string name="album_art_lyrics">Songtext anzeigen</string>
+    <string-array name="album_art_styles">
+        <item>A · Weichzeichner</item>
+        <item>B · Duoton-Poster</item>
+        <item>C · Farbverlauf</item>
+        <item>D · Polaroid</item>
+        <item>E · Vinyl</item>
+        <item>F · Rahmen</item>
+    </string-array>
 </resources>

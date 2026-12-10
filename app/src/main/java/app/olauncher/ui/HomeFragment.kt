@@ -6,7 +6,6 @@ import android.content.Intent
 import android.content.pm.LauncherApps
 import android.content.res.Configuration
 import android.graphics.Paint
-import android.graphics.PorterDuff
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
@@ -23,7 +22,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.graphics.ColorUtils
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.core.view.setPadding
@@ -48,7 +46,6 @@ import app.olauncher.helper.appUsagePermissionGranted
 import app.olauncher.helper.dpToPx
 import app.olauncher.helper.expandNotificationDrawer
 import app.olauncher.helper.getChangedAppTheme
-import app.olauncher.helper.getColorFromAttr
 import app.olauncher.helper.getUserHandleFromString
 import app.olauncher.helper.isPackageInstalled
 import app.olauncher.helper.openAlarmApp
@@ -841,18 +838,18 @@ class HomeFragment : BaseFragment(), View.OnClickListener, View.OnLongClickListe
         super.onPause()
     }
 
-    // The playing song's cover behind home, slightly veiled so the text stays readable
+    // The playing song behind home in the chosen style (A-F), with its lyrics when found
     private fun showAlbumArt() {
-        binding.albumArt.isVisible = false
+        val art = binding.albumArt
+        art.isVisible = false
         if (!prefs.albumArtBackground) return
-        binding.albumArt.setColorFilter(
-            ColorUtils.setAlphaComponent(requireContext().getColorFromAttr(R.attr.primaryInverseColor), 0x66),
-            PorterDuff.Mode.SRC_ATOP
-        )
-        nowPlaying = NowPlaying(requireContext()) { cover ->
+        art.style = prefs.albumArtStyle
+        art.ink = binding.clock.currentTextColor
+        art.showLyrics = prefs.albumArtLyrics
+        nowPlaying = NowPlaying(requireContext()) { track ->
             val view = _binding?.albumArt ?: return@NowPlaying
-            view.setImageBitmap(cover)
-            view.isVisible = cover != null
+            view.track = track
+            view.isVisible = track != null
         }.also { it.start() }
     }
 

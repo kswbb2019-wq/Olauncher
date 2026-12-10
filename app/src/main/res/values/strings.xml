@@ -246,4 +246,14 @@
     <string name="tasks_calendar_view">Calendar</string>
     <string name="album_art_background">Album cover background</string>
     <string name="album_art_allow_access">Allow notification access for My Launcher, then turn this on again</string>
+    <string name="album_art_style">Album cover style</string>
+    <string name="album_art_lyrics">Show lyrics</string>
+    <string-array name="album_art_styles">
+        <item>A · Blur glow</item>
+        <item>B · Duotone poster</item>
+        <item>C · Mood gradient</item>
+        <item>D · Polaroid</item>
+        <item>E · Vinyl</item>
+        <item>F · Frame</item>
+    </string-array>
 </resources>
