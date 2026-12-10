@@ -92,6 +92,8 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         populateThemeJson()
         populateTasks()
         populateAlbumArt()
+        populateAlbumArtStyle()
+        populateAlbumArtLyrics()
         populateAlignment()
         populateStatusBar()
         populateDateTime()
@@ -127,6 +129,8 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
             R.id.themeJson -> showThemeJsonDialog()
             R.id.tasksSettings -> findNavController().navigate(R.id.action_settingsFragment_to_taskSettingsFragment)
             R.id.albumArtBackground -> toggleAlbumArt()
+            R.id.albumArtStyle -> nextAlbumArtStyle()
+            R.id.albumArtLyrics -> toggleAlbumArtLyrics()
 
             R.id.swipeLeftApp -> showAppListIfEnabled(Constants.FLAG_SET_SWIPE_LEFT_APP)
             R.id.swipeRightApp -> showAppListIfEnabled(Constants.FLAG_SET_SWIPE_RIGHT_APP)
@@ -195,6 +199,8 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
         binding.themeJson.setOnClickListener(this)
         binding.tasksSettings.setOnClickListener(this)
         binding.albumArtBackground.setOnClickListener(this)
+        binding.albumArtStyle.setOnClickListener(this)
+        binding.albumArtLyrics.setOnClickListener(this)
 
         binding.share.setOnClickListener(this)
         binding.rate.setOnClickListener(this)
@@ -633,6 +639,26 @@ class SettingsFragment : BaseFragment(), View.OnClickListener, View.OnLongClickL
 
     private fun populateAlbumArt() {
         binding.albumArtBackground.text = getString(if (prefs.albumArtBackground) R.string.on else R.string.off)
+    }
+
+    // Each tap moves to the next style, A to F and round again
+    private fun nextAlbumArtStyle() {
+        prefs.albumArtStyle = (prefs.albumArtStyle + 1) % AlbumArtView.STYLES
+        populateAlbumArtStyle()
+    }
+
+    private fun populateAlbumArtStyle() {
+        val names = resources.getStringArray(R.array.album_art_styles)
+        binding.albumArtStyle.text = names[prefs.albumArtStyle.coerceIn(0, names.size - 1)]
+    }
+
+    private fun toggleAlbumArtLyrics() {
+        prefs.albumArtLyrics = !prefs.albumArtLyrics
+        populateAlbumArtLyrics()
+    }
+
+    private fun populateAlbumArtLyrics() {
+        binding.albumArtLyrics.text = getString(if (prefs.albumArtLyrics) R.string.on else R.string.off)
     }
 
     private fun populateTasks() {
