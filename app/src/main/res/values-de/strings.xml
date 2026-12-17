@@ -217,6 +217,10 @@
     <string name="album_art_background">Album-Cover als Hintergrund</string>
     <string name="album_art_allow_access">Erlaube My Launcher den Benachrichtigungszugriff und schalte es dann erneut ein</string>
     <string name="album_art_style">Album-Cover-Stil</string>
+    <string name="secret_hint">Lange drücken, um dein geheimes Hintergrundbild zu wählen</string>
+    <string name="secret_choose">Bild auswählen</string>
+    <string name="secret_remove">Bild entfernen</string>
+    <string name="secret_save_failed">Das Bild konnte nicht gespeichert werden</string>
     <string name="album_art_lyrics">Songtext anzeigen</string>
     <string-array name="album_art_styles">
         <item>A · Weichzeichner</item>

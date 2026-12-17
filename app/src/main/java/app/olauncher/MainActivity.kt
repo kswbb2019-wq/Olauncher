@@ -62,6 +62,8 @@ class MainActivity : AppCompatActivity() {
     private var timerJob: Job? = null
     private var isResumed = false
     private var profileReceiver: BroadcastReceiver? = null
+    private var screenOffReceiver: BroadcastReceiver? = null
+    private var homeOnStart = false
     private var launcherAppsCallback: LauncherApps.Callback? = null
     private var messageDialog: OlDialog? = null
 
@@ -128,10 +130,26 @@ class MainActivity : AppCompatActivity() {
             }
             registerReceiver(profileReceiver, filter)
         }
+
+        // Screen off: back to the home screen, so turning it on again always starts there
+        screenOffReceiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                // A flag left on by an unfinished widget setup or picker must not keep us away from home
+                viewModel.isWidgetSetupOpen = false
+                viewModel.isSecretPickerOpen = false
+                if (supportFragmentManager.isStateSaved) homeOnStart = true
+                else backToHomeScreen()
+            }
+        }
+        registerReceiver(screenOffReceiver, IntentFilter(Intent.ACTION_SCREEN_OFF))
     }
 
     override fun onStart() {
         super.onStart()
+        if (homeOnStart) {
+            homeOnStart = false
+            backToHomeScreen()
+        }
         restartLauncherOrCheckTheme()
     }
 
@@ -349,7 +367,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun backToHomeScreen() {
-        if (viewModel.isPrivateSpaceToggling || viewModel.isWidgetSetupOpen) return
+        if (viewModel.isPrivateSpaceToggling || viewModel.isWidgetSetupOpen || viewModel.isSecretPickerOpen) return
         messageDialog?.dismiss()
         if (navController.currentDestination?.id != R.id.mainFragment)
             navController.popBackStack(R.id.mainFragment, false)
@@ -395,6 +413,12 @@ class MainActivity : AppCompatActivity() {
             getSystemService(LauncherApps::class.java).unregisterCallback(it)
         }
         profileReceiver?.let {
+            try {
+                unregisterReceiver(it)
+            } catch (_: Exception) {
+            }
+        }
+        screenOffReceiver?.let {
             try {
                 unregisterReceiver(it)
             } catch (_: Exception) {

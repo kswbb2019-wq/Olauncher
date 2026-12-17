@@ -247,6 +247,10 @@
     <string name="album_art_background">Album cover background</string>
     <string name="album_art_allow_access">Allow notification access for My Launcher, then turn this on again</string>
     <string name="album_art_style">Album cover style</string>
+    <string name="secret_hint">Long-press to choose your secret wallpaper</string>
+    <string name="secret_choose">Choose picture</string>
+    <string name="secret_remove">Remove picture</string>
+    <string name="secret_save_failed">Could not save the picture</string>
     <string name="album_art_lyrics">Show lyrics</string>
     <string-array name="album_art_styles">
         <item>A · Blur glow</item>

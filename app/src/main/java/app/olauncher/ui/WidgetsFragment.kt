@@ -58,6 +58,11 @@ class WidgetsFragment : BaseFragment() {
         widgetManager = AppWidgetManager.getInstance(requireContext())
 
         binding.widgetsRoot.onSwipeLeft = { findNavController().popBackStack() }
+        // One page further left: the secret wallpaper
+        binding.widgetsRoot.onSwipeRight = {
+            if (findNavController().currentDestination?.id == R.id.widgetsFragment)
+                findNavController().navigate(R.id.action_widgetsFragment_to_secretFragment)
+        }
         binding.addWidget.setOnClickListener { showWidgetPicker() }
         binding.editWidgets.setOnClickListener {
             editing = !editing
