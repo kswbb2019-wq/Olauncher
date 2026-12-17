@@ -51,7 +51,21 @@
         android:id="@+id/widgetsFragment"
         android:name="app.olauncher.ui.WidgetsFragment"
         android:label="widgets_fragment"
-        tools:layout="@layout/fragment_widgets" />
+        tools:layout="@layout/fragment_widgets">
+        <action
+            android:id="@+id/action_widgetsFragment_to_secretFragment"
+            app:destination="@id/secretFragment"
+            app:enterAnim="@anim/slide_in_left"
+            app:exitAnim="@anim/fade_exit"
+            app:popEnterAnim="@anim/fade_enter"
+            app:popExitAnim="@anim/slide_out_left" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/secretFragment"
+        android:name="app.olauncher.ui.SecretFragment"
+        android:label="secret_fragment"
+        tools:layout="@layout/fragment_secret" />
 
     <fragment
         android:id="@+id/appListFragment"

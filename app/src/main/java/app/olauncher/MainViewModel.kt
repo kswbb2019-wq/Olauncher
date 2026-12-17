@@ -66,6 +66,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // Suppress backToHomeScreen while a widget bind or setup screen is open
     var isWidgetSetupOpen = false
 
+    // Suppress backToHomeScreen while the secret page's picture picker is open
+    var isSecretPickerOpen = false
+
     val showDialog = SingleLiveEvent<String>()
     val checkForMessages = SingleLiveEvent<Unit?>()
     val resetLauncherLiveData = SingleLiveEvent<Unit?>()
