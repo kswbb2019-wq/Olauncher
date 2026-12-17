@@ -217,10 +217,38 @@
     <string name="album_art_background">Album-Cover als Hintergrund</string>
     <string name="album_art_allow_access">Erlaube My Launcher den Benachrichtigungszugriff und schalte es dann erneut ein</string>
     <string name="album_art_style">Album-Cover-Stil</string>
-    <string name="secret_hint">Lange drücken, um dein geheimes Hintergrundbild zu wählen</string>
-    <string name="secret_choose">Bild auswählen</string>
+    <string name="secret_hint">Lange drücken, um deine geheimen Hintergrundbilder einzurichten</string>
     <string name="secret_remove">Bild entfernen</string>
     <string name="secret_save_failed">Das Bild konnte nicht gespeichert werden</string>
+    <string name="secret_title">Geheimes Hintergrundbild</string>
+    <string name="secret_change">Wechseln</string>
+    <string name="secret_transition">Übergang</string>
+    <string name="secret_add">+ Bilder hinzufügen</string>
+    <string name="secret_empty">Noch keine Bilder</string>
+    <string name="secret_from">ab %1$s</string>
+    <string name="secret_move_up">Nach oben</string>
+    <string name="secret_move_down">Nach unten</string>
+    <string-array name="secret_changes">
+        <item>Alle 10 Sekunden</item>
+        <item>Alle 30 Sekunden</item>
+        <item>Jede Minute</item>
+        <item>Alle 5 Minuten</item>
+        <item>Alle 15 Minuten</item>
+        <item>Alle 30 Minuten</item>
+        <item>Jede Stunde</item>
+        <item>Nach Uhrzeit</item>
+    </string-array>
+    <string-array name="secret_transitions">
+        <item>Keiner</item>
+        <item>Überblenden</item>
+        <item>Schieben</item>
+        <item>Zoom</item>
+    </string-array>
+    <string-array name="secret_fits">
+        <item>Bildschirm füllen</item>
+        <item>Oben und unten anpassen</item>
+        <item>Links und rechts anpassen</item>
+    </string-array>
     <string name="album_art_lyrics">Songtext anzeigen</string>
     <string-array name="album_art_styles">
         <item>A · Weichzeichner</item>

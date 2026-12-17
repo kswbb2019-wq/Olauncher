@@ -247,10 +247,38 @@
     <string name="album_art_background">Album cover background</string>
     <string name="album_art_allow_access">Allow notification access for My Launcher, then turn this on again</string>
     <string name="album_art_style">Album cover style</string>
-    <string name="secret_hint">Long-press to choose your secret wallpaper</string>
-    <string name="secret_choose">Choose picture</string>
+    <string name="secret_hint">Long-press to set up your secret wallpapers</string>
     <string name="secret_remove">Remove picture</string>
     <string name="secret_save_failed">Could not save the picture</string>
+    <string name="secret_title">Secret wallpaper</string>
+    <string name="secret_change">Change</string>
+    <string name="secret_transition">Transition</string>
+    <string name="secret_add">+ Add pictures</string>
+    <string name="secret_empty">No pictures yet</string>
+    <string name="secret_from">from %1$s</string>
+    <string name="secret_move_up">Move up</string>
+    <string name="secret_move_down">Move down</string>
+    <string-array name="secret_changes">
+        <item>Every 10 seconds</item>
+        <item>Every 30 seconds</item>
+        <item>Every minute</item>
+        <item>Every 5 minutes</item>
+        <item>Every 15 minutes</item>
+        <item>Every 30 minutes</item>
+        <item>Every hour</item>
+        <item>By time of day</item>
+    </string-array>
+    <string-array name="secret_transitions">
+        <item>None</item>
+        <item>Fade</item>
+        <item>Slide</item>
+        <item>Zoom</item>
+    </string-array>
+    <string-array name="secret_fits">
+        <item>Fill screen</item>
+        <item>Fit top and bottom</item>
+        <item>Fit left and right</item>
+    </string-array>
     <string name="album_art_lyrics">Show lyrics</string>
     <string-array name="album_art_styles">
         <item>A · Blur glow</item>

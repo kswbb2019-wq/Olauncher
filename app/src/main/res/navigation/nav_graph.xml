@@ -65,7 +65,21 @@
         android:id="@+id/secretFragment"
         android:name="app.olauncher.ui.SecretFragment"
         android:label="secret_fragment"
-        tools:layout="@layout/fragment_secret" />
+        tools:layout="@layout/fragment_secret">
+        <action
+            android:id="@+id/action_secretFragment_to_secretSettingsFragment"
+            app:destination="@id/secretSettingsFragment"
+            app:enterAnim="@anim/fade_enter"
+            app:exitAnim="@anim/fade_exit"
+            app:popEnterAnim="@anim/fade_enter"
+            app:popExitAnim="@anim/fade_exit" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/secretSettingsFragment"
+        android:name="app.olauncher.ui.SecretSettingsFragment"
+        android:label="secret_settings_fragment"
+        tools:layout="@layout/fragment_secret_settings" />
 
     <fragment
         android:id="@+id/appListFragment"
