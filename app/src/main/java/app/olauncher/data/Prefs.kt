@@ -59,6 +59,9 @@ class Prefs(context: Context) {
     private val ALBUM_ART_BACKGROUND = "ALBUM_ART_BACKGROUND"
     private val ALBUM_ART_STYLE = "ALBUM_ART_STYLE"
     private val ALBUM_ART_LYRICS = "ALBUM_ART_LYRICS"
+    private val SECRET_PICTURES = "SECRET_PICTURES"
+    private val SECRET_CHANGE = "SECRET_CHANGE"
+    private val SECRET_TRANSITION = "SECRET_TRANSITION"
     private val PRO_MESSAGE_SHOWN = "PRO_MESSAGE_SHOWN"
     private val HIDE_SET_DEFAULT_LAUNCHER = "HIDE_SET_DEFAULT_LAUNCHER"
     private val SCREEN_TIME_LAST_UPDATED = "SCREEN_TIME_LAST_UPDATED"
@@ -315,6 +318,20 @@ class Prefs(context: Context) {
     var albumArtLyrics: Boolean
         get() = prefs.getBoolean(ALBUM_ART_LYRICS, true)
         set(value) = prefs.edit { putBoolean(ALBUM_ART_LYRICS, value) }
+
+    // Secret page pictures in order, see SecretSchedule.encode
+    var secretPictures: String
+        get() = prefs.getString(SECRET_PICTURES, "").orEmpty()
+        set(value) = prefs.edit { putString(SECRET_PICTURES, value) }
+
+    // Index into SecretSchedule.INTERVALS_SEC, or SecretSchedule.BY_TIME
+    var secretChange: Int
+        get() = prefs.getInt(SECRET_CHANGE, SecretSchedule.DEFAULT_CHANGE)
+        set(value) = prefs.edit { putInt(SECRET_CHANGE, value) }
+
+    var secretTransition: Int
+        get() = prefs.getInt(SECRET_TRANSITION, SecretSchedule.TRANSITION_FADE)
+        set(value) = prefs.edit { putInt(SECRET_TRANSITION, value) }
 
     // Home slot (1-8) to folder, as JSON. A folder shows instead of the slot's app,
     // whose own prefs are left as they are
