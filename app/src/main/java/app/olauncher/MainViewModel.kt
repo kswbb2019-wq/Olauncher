@@ -69,6 +69,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // Suppress backToHomeScreen while the secret page's picture picker is open
     var isSecretPickerOpen = false
 
+    // Set once the secret page password is typed; a fresh visit of the page asks again
+    var isSecretUnlocked = false
+
     val showDialog = SingleLiveEvent<String>()
     val checkForMessages = SingleLiveEvent<Unit?>()
     val resetLauncherLiveData = SingleLiveEvent<Unit?>()

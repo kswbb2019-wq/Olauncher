@@ -15,21 +15,25 @@ import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
+import androidx.navigation.fragment.findNavController
 import app.olauncher.MainViewModel
 import app.olauncher.R
 import app.olauncher.data.Prefs
 import app.olauncher.data.SecretPicture
+import app.olauncher.data.SecretPin
 import app.olauncher.data.SecretSchedule
 import app.olauncher.databinding.FragmentSecretSettingsBinding
 import app.olauncher.helper.SecretPictures
+import app.olauncher.helper.createDialog
 import app.olauncher.helper.dpToPx
 import app.olauncher.helper.showToast
 import java.util.Locale
 import kotlin.math.roundToInt
 
-/** Pictures of the secret page: add, order, fit and time each, and how they change. */
+/** Pictures of the secret page: add, order, fit and time each, how they change, and the password. */
 class SecretSettingsFragment : BaseFragment() {
 
     private val viewModel: MainViewModel by activityViewModels()
@@ -43,7 +47,7 @@ class SecretSettingsFragment : BaseFragment() {
     private val pickImages = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
         viewModel.isSecretPickerOpen = false
         val context = context ?: return@registerForActivityResult
-        if (uris.isEmpty()) return@registerForActivityResult
+        if (uris.isEmpty() || !viewModel.isSecretUnlocked) return@registerForActivityResult
         SecretPictures.add(context, uris) { ids ->
             if (ids.size < uris.size) context.showToast(context.getString(R.string.secret_save_failed), Toast.LENGTH_LONG)
             if (ids.isEmpty() || _binding == null) return@add
@@ -59,10 +63,17 @@ class SecretSettingsFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // Brought back after the app was closed while the picker was open: password first
+        if (!viewModel.isSecretUnlocked) {
+            view.isInvisible = true
+            view.post { if (isAdded) findNavController().popBackStack() }
+            return
+        }
         prefs = Prefs(requireContext())
         pictures = SecretPictures.list(requireContext(), prefs).toMutableList()
         binding.secretChange.setOnClickListener { chooseChange() }
         binding.secretTransition.setOnClickListener { chooseTransition() }
+        binding.secretPassword.setOnClickListener { changePassword() }
         binding.secretAdd.setOnClickListener { addPictures() }
         populate()
     }
@@ -97,6 +108,42 @@ class SecretSettingsFragment : BaseFragment() {
             prefs.secretTransition = choice
             populate()
         }
+    }
+
+    // New password twice on the number pad, then saved
+    private fun changePassword() {
+        lateinit var pad: PinPadView
+        val dialog = requireContext().createDialog(R.string.secret_password, R.string.close, content = { parent ->
+            PinPadView(parent.context).apply {
+                setPadding(0, 16.dpToPx(), 0, 0)
+                pad = this
+            }
+        })
+        var first: String? = null
+        pad.title = getString(R.string.secret_pin_new)
+        pad.onEnter = { pin ->
+            val context = pad.context
+            when {
+                !SecretPin.isValid(pin) -> pad.reject(context.getString(R.string.secret_pin_length))
+                first == null -> {
+                    first = pin
+                    pad.clear()
+                    pad.title = context.getString(R.string.secret_pin_repeat)
+                }
+
+                pin != first -> {
+                    first = null
+                    pad.reject(context.getString(R.string.secret_pin_mismatch))
+                }
+
+                else -> {
+                    prefs.secretPin = SecretPin.encode(pin)
+                    context.showToast(context.getString(R.string.secret_pin_changed))
+                    dialog.dismiss()
+                }
+            }
+        }
+        dialog.showRespectingStatusBar()
     }
 
     private fun menu(anchor: View, names: Array<String>, chosen: (Int) -> Unit) {

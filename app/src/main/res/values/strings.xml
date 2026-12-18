@@ -258,6 +258,16 @@
     <string name="secret_from">from %1$s</string>
     <string name="secret_move_up">Move up</string>
     <string name="secret_move_down">Move down</string>
+    <string name="secret_pin_enter">Enter password</string>
+    <string name="secret_pin_wrong">Wrong password</string>
+    <string name="secret_pin_delete">Delete</string>
+    <string name="secret_password">Password</string>
+    <string name="secret_password_change">Change</string>
+    <string name="secret_pin_new">New password (4–8 digits)</string>
+    <string name="secret_pin_repeat">Enter it again</string>
+    <string name="secret_pin_mismatch">Did not match, enter a new one</string>
+    <string name="secret_pin_length">Use 4 to 8 digits</string>
+    <string name="secret_pin_changed">Password changed</string>
     <string-array name="secret_changes">
         <item>Every 10 seconds</item>
         <item>Every 30 seconds</item>
