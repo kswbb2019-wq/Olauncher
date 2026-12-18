@@ -22,7 +22,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** Shows the secret page's picture in its fit, and changes pictures with the chosen transition. */
+/** Shows the secret page's picture in its fit and zoom, and changes pictures with the chosen transition. */
 class SecretWallpaperView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
     private var current: SecretPictures.Frame? = null
@@ -111,28 +111,40 @@ class SecretWallpaperView @JvmOverloads constructor(context: Context, attrs: Att
         private val fade = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT) }
 
         // Draws one picture on a w x h area: the soft fill where it leaves room, then the picture,
-        // its edges faded a little into the fill. Also used for the thumbnails in the settings
+        // its edges faded a little into the fill. Also used for the thumbnails and the editor in the settings
         fun drawFrame(canvas: Canvas, w: Int, h: Int, frame: SecretPictures.Frame) {
             if (w <= 0 || h <= 0) return
-            val r = SecretSchedule.fitRect(frame.photo.width, frame.photo.height, w.toFloat(), h.toFloat(), frame.fit)
+            val r = frame.place(w.toFloat(), h.toFloat())
             val place = RectF(r[0], r[1], r[2], r[3])
-            val gapX = max(0f, r[0])
-            val gapY = max(0f, r[1])
-            if (gapX < 0.5f && gapY < 0.5f) {
+            val gapLeft = r[0]
+            val gapTop = r[1]
+            val gapRight = w - r[2]
+            val gapBottom = h - r[3]
+            if (gapLeft < 0.5f && gapTop < 0.5f && gapRight < 0.5f && gapBottom < 0.5f) {
                 canvas.drawBitmap(frame.photo, null, place, paint)
                 return
             }
             canvas.drawBitmap(backdrop(frame, w, h), null, RectF(0f, 0f, w.toFloat(), h.toFloat()), paint)
-            val layer = canvas.saveLayer(place, null)
+            val shown = RectF(max(0f, place.left), max(0f, place.top), min(w.toFloat(), place.right), min(h.toFloat(), place.bottom))
+            if (shown.isEmpty) return
+            val layer = canvas.saveLayer(shown, null)
             canvas.drawBitmap(frame.photo, null, place, paint)
-            if (gapX >= 0.5f) {
-                val f = min(gapX, place.width() * 0.03f)
+            val fx = place.width() * 0.03f
+            val fy = place.height() * 0.03f
+            if (gapLeft >= 0.5f) {
+                val f = min(gapLeft, fx)
                 fadeEdge(canvas, place.left, place.top, place.left + f, place.bottom, place.left, place.left + f, horizontal = true)
+            }
+            if (gapRight >= 0.5f) {
+                val f = min(gapRight, fx)
                 fadeEdge(canvas, place.right - f, place.top, place.right, place.bottom, place.right, place.right - f, horizontal = true)
             }
-            if (gapY >= 0.5f) {
-                val f = min(gapY, place.height() * 0.03f)
+            if (gapTop >= 0.5f) {
+                val f = min(gapTop, fy)
                 fadeEdge(canvas, place.left, place.top, place.right, place.top + f, place.top, place.top + f, horizontal = false)
+            }
+            if (gapBottom >= 0.5f) {
+                val f = min(gapBottom, fy)
                 fadeEdge(canvas, place.left, place.bottom - f, place.right, place.bottom, place.bottom, place.bottom - f, horizontal = false)
             }
             canvas.restoreToCount(layer)
@@ -147,15 +159,17 @@ class SecretWallpaperView @JvmOverloads constructor(context: Context, attrs: Att
         }
 
         // The fill around the picture, made small for this screen shape and kept with the frame
+        // until the picture moves by a pixel of it
         private fun backdrop(frame: SecretPictures.Frame, w: Int, h: Int): Bitmap {
             val ow = BACKDROP_WIDTH
             val oh = max(1, (BACKDROP_WIDTH.toFloat() * h / w).roundToInt())
-            val key = "$ow x $oh"
+            val place = frame.place(ow.toFloat(), oh.toFloat())
+            val key = "$ow x $oh " + place.joinToString(",") { it.roundToInt().toString() }
             frame.backdrop?.takeIf { frame.backdropFor == key }?.let { return it }
             val small = frame.small
             val px = IntArray(small.width * small.height)
             small.getPixels(px, 0, small.width, 0, 0, small.width, small.height)
-            val out = Backdrop.compose(px, small.width, small.height, ow, oh, frame.fit)
+            val out = Backdrop.compose(px, small.width, small.height, ow, oh, place)
             val bitmap = Bitmap.createBitmap(out, ow, oh, Bitmap.Config.ARGB_8888)
             frame.backdrop = bitmap
             frame.backdropFor = key

@@ -70,4 +70,38 @@ class SecretScheduleTest {
         // Out of range values are clamped, broken lines skipped
         assertEquals(listOf(SecretPicture("x", FIT_WIDTH, 24 * 60 - 1)), SecretSchedule.decode("x|9|9999\nbroken"))
     }
+
+    @Test
+    fun `place without own zoom or shift is the fit`() {
+        val fit = SecretSchedule.fitRect(300, 400, 160f, 100f, FIT_HEIGHT)
+        assertArrayEquals(fit, SecretSchedule.place(300, 400, 160f, 100f, FIT_HEIGHT, 1f, 0f, 0f), 0.001f)
+    }
+
+    @Test
+    fun `place zooms about the centre and shifts by screen sizes`() {
+        // 75 x 100 by height, zoomed twice: 150 x 200 around the centre, then a quarter screen right
+        val r = SecretSchedule.place(300, 400, 160f, 100f, FIT_HEIGHT, 2f, 0.25f, 0f)
+        assertArrayEquals(floatArrayOf(45f, -50f, 195f, 150f), r, 0.001f)
+    }
+
+    @Test
+    fun `place keeps the screen centre covered`() {
+        // 75 wide: the middle may move at most 37.5 from the screen's middle
+        val r = SecretSchedule.place(300, 400, 160f, 100f, FIT_HEIGHT, 1f, 5f, -5f)
+        assertArrayEquals(floatArrayOf(80f, -50f, 155f, 50f), r, 0.001f)
+        // Zoom is held within its range
+        val small = SecretSchedule.place(300, 400, 160f, 100f, FIT_HEIGHT, 0.01f, 0f, 0f)
+        assertEquals(100f * SecretSchedule.ZOOM_MIN, small[3] - small[1], 0.001f)
+    }
+
+    @Test
+    fun `zoom and shift are kept, and older lines still read`() {
+        val p = listOf(SecretPicture("a", FIT_FILL, null, 1.75f, -0.125f, 0.3f), SecretPicture("b", FIT_WIDTH, 60))
+        assertEquals(p, SecretSchedule.decode(SecretSchedule.encode(p)))
+        assertEquals(listOf(SecretPicture("old", FIT_HEIGHT, 30)), SecretSchedule.decode("old|1|30"))
+        assertEquals(
+            listOf(SecretPicture("x", FIT_FILL, null, SecretSchedule.ZOOM_MAX, 0f, 0f)),
+            SecretSchedule.decode("x|0||99|NaN|abc"),
+        )
+    }
 }

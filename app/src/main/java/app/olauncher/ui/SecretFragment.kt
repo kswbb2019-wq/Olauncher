@@ -123,7 +123,7 @@ class SecretFragment : BaseFragment() {
         val file = SecretPictures.file(requireContext(), picture.id)
         SecretPictures.worker.execute {
             val frame = try {
-                SecretPictures.decode(file, picture.fit, w, h)
+                SecretPictures.decode(file, picture, w, h)
             } catch (e: Throwable) {
                 e.printStackTrace()
                 null

@@ -14,6 +14,7 @@ import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
@@ -31,15 +32,24 @@ import app.olauncher.helper.createDialog
 import app.olauncher.helper.dpToPx
 import app.olauncher.helper.showToast
 import java.util.Locale
+import kotlin.math.max
 import kotlin.math.roundToInt
 
-/** Pictures of the secret page: add, order, fit and time each, how they change, and the password. */
+/**
+ * Pictures of the secret page: add, order, fit, zoom, move and time each, how they change, and the
+ * password. Zoom and position are set on a full-screen editor that shows the picture as the page does.
+ */
 class SecretSettingsFragment : BaseFragment() {
 
     private val viewModel: MainViewModel by activityViewModels()
     private lateinit var prefs: Prefs
     private var pictures = mutableListOf<SecretPicture>()
     private val thumbnails = HashMap<String, Bitmap>()
+    private var editing = -1
+    private var editLoad = 0
+    private val editorBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = closeEditor()
+    }
 
     private var _binding: FragmentSecretSettingsBinding? = null
     private val binding get() = _binding!!
@@ -75,7 +85,64 @@ class SecretSettingsFragment : BaseFragment() {
         binding.secretTransition.setOnClickListener { chooseTransition() }
         binding.secretPassword.setOnClickListener { changePassword() }
         binding.secretAdd.setOnClickListener { addPictures() }
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, editorBack)
+        binding.secretEditView.onChange = { showZoom() }
+        binding.secretEditReset.setOnClickListener { binding.secretEditView.reset() }
+        binding.secretEditCancel.setOnClickListener { closeEditor() }
+        binding.secretEditDone.setOnClickListener { saveEditor() }
         populate()
+    }
+
+    // Opens the editor on one picture, decoded with room to zoom in sharply
+    private fun edit(index: Int) {
+        val picture = pictures.getOrNull(index) ?: return
+        editing = index
+        editorBack.isEnabled = true
+        binding.secretEditor.isVisible = true
+        binding.secretEditView.frame = null
+        val generation = ++editLoad
+        val metrics = resources.displayMetrics
+        val w = binding.root.width.takeIf { it > 0 } ?: metrics.widthPixels
+        val h = binding.root.height.takeIf { it > 0 } ?: metrics.heightPixels
+        val file = SecretPictures.file(requireContext(), picture.id)
+        SecretPictures.worker.execute {
+            val frame = try {
+                SecretPictures.decode(file, picture.copy(zoom = max(picture.zoom, 2f)), w, h)
+            } catch (e: Throwable) {
+                e.printStackTrace()
+                null
+            }
+            activity?.runOnUiThread {
+                if (_binding == null || generation != editLoad) return@runOnUiThread
+                if (frame == null) return@runOnUiThread closeEditor()
+                frame.zoom = picture.zoom
+                binding.secretEditView.frame = frame
+            }
+        }
+    }
+
+    private fun saveEditor() {
+        val frame = binding.secretEditView.frame
+        val index = editing
+        if (frame != null && index in pictures.indices) {
+            pictures[index] = pictures[index].copy(zoom = frame.zoom, x = frame.x, y = frame.y)
+            saveAndShow()
+        }
+        closeEditor()
+    }
+
+    private fun closeEditor() {
+        editing = -1
+        editLoad++
+        editorBack.isEnabled = false
+        val binding = _binding ?: return
+        binding.secretEditor.isVisible = false
+        binding.secretEditView.frame = null
+    }
+
+    private fun showZoom() {
+        val zoom = binding.secretEditView.frame?.zoom
+        binding.secretEditZoom.text = if (zoom == null) "" else String.format(Locale.ROOT, "%d %%", (zoom * 100).roundToInt())
     }
 
     override fun onDestroyView() {
@@ -187,7 +254,8 @@ class SecretSettingsFragment : BaseFragment() {
         val thumbHeight = (thumbWidth.toFloat() * metrics.heightPixels / metrics.widthPixels).roundToInt()
         val thumb = ImageView(context).apply {
             layoutParams = LinearLayout.LayoutParams(thumbWidth, thumbHeight)
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            contentDescription = getString(R.string.secret_edit)
+            setOnClickListener { edit(index) }
         }
         row.addView(thumb)
         loadThumbnail(thumb, picture, thumbWidth, thumbHeight)
@@ -200,11 +268,13 @@ class SecretSettingsFragment : BaseFragment() {
         }
         val fit = button(fits[picture.fit.coerceIn(0, fits.size - 1)]) { anchor ->
             menu(anchor, fits) { choice ->
-                pictures[index] = picture.copy(fit = choice)
+                // Own zoom and position were set for the old fit
+                pictures[index] = picture.copy(fit = choice, zoom = 1f, x = 0f, y = 0f)
                 saveAndShow()
             }
         }
         texts.addView(fit)
+        texts.addView(button(getString(R.string.secret_edit)) { edit(index) })
         if (start != null) {
             texts.addView(button(getString(R.string.secret_from, time(start))) {
                 TimePickerDialog(context, { _, hour, minute ->
@@ -246,12 +316,12 @@ class SecretSettingsFragment : BaseFragment() {
 
     // Decodes small on the worker, then draws it like the secret page does, fill included
     private fun loadThumbnail(view: ImageView, picture: SecretPicture, w: Int, h: Int) {
-        val key = "${picture.id}/${picture.fit}"
+        val key = "${picture.id}/${picture.fit}/${picture.zoom}/${picture.x}/${picture.y}"
         thumbnails[key]?.let { return view.setImageBitmap(it) }
         val file = SecretPictures.file(requireContext(), picture.id)
         SecretPictures.worker.execute {
             val frame = try {
-                SecretPictures.decode(file, picture.fit, w, h)
+                SecretPictures.decode(file, picture, w, h)
             } catch (e: Throwable) {
                 e.printStackTrace()
                 null
