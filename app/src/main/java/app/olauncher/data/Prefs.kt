@@ -62,6 +62,7 @@ class Prefs(context: Context) {
     private val SECRET_PICTURES = "SECRET_PICTURES"
     private val SECRET_CHANGE = "SECRET_CHANGE"
     private val SECRET_TRANSITION = "SECRET_TRANSITION"
+    private val SECRET_PIN = "SECRET_PIN"
     private val PRO_MESSAGE_SHOWN = "PRO_MESSAGE_SHOWN"
     private val HIDE_SET_DEFAULT_LAUNCHER = "HIDE_SET_DEFAULT_LAUNCHER"
     private val SCREEN_TIME_LAST_UPDATED = "SCREEN_TIME_LAST_UPDATED"
@@ -332,6 +333,11 @@ class Prefs(context: Context) {
     var secretTransition: Int
         get() = prefs.getInt(SECRET_TRANSITION, SecretSchedule.TRANSITION_FADE)
         set(value) = prefs.edit { putInt(SECRET_TRANSITION, value) }
+
+    // Secret page password as SecretPin.encode gives it, empty for SecretPin.DEFAULT
+    var secretPin: String
+        get() = prefs.getString(SECRET_PIN, "").orEmpty()
+        set(value) = prefs.edit { putString(SECRET_PIN, value) }
 
     // Home slot (1-8) to folder, as JSON. A folder shows instead of the slot's app,
     // whose own prefs are left as they are

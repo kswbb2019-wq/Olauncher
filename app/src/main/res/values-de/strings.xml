@@ -228,6 +228,16 @@
     <string name="secret_from">ab %1$s</string>
     <string name="secret_move_up">Nach oben</string>
     <string name="secret_move_down">Nach unten</string>
+    <string name="secret_pin_enter">Passwort eingeben</string>
+    <string name="secret_pin_wrong">Falsches Passwort</string>
+    <string name="secret_pin_delete">Löschen</string>
+    <string name="secret_password">Passwort</string>
+    <string name="secret_password_change">Ändern</string>
+    <string name="secret_pin_new">Neues Passwort (4–8 Ziffern)</string>
+    <string name="secret_pin_repeat">Noch einmal eingeben</string>
+    <string name="secret_pin_mismatch">Stimmt nicht überein, bitte neu eingeben</string>
+    <string name="secret_pin_length">Bitte 4 bis 8 Ziffern</string>
+    <string name="secret_pin_changed">Passwort geändert</string>
     <string-array name="secret_changes">
         <item>Alle 10 Sekunden</item>
         <item>Alle 30 Sekunden</item>
