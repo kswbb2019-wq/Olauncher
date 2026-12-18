@@ -253,7 +253,7 @@
     <string name="secret_title">Secret wallpaper</string>
     <string name="secret_change">Change</string>
     <string name="secret_transition">Transition</string>
-    <string name="secret_add">+ Add pictures</string>
+    <string name="secret_add">+ Add pictures and videos</string>
     <string name="secret_empty">No pictures yet</string>
     <string name="secret_from">from %1$s</string>
     <string name="secret_move_up">Move up</string>
@@ -273,6 +273,21 @@
     <string name="secret_edit_reset">Reset</string>
     <string name="secret_edit_cancel">Cancel</string>
     <string name="secret_edit_done">Done</string>
+    <string name="secret_adding">Adding …</string>
+    <string name="secret_kind_gif">GIF</string>
+    <string name="secret_kind_video">Video (muted)</string>
+    <string name="secret_hold">Shows: %1$s</string>
+    <string-array name="secret_holds">
+        <item>As set under Change</item>
+        <item>Whole length</item>
+        <item>10 seconds</item>
+        <item>30 seconds</item>
+        <item>1 minute</item>
+        <item>5 minutes</item>
+        <item>15 minutes</item>
+        <item>30 minutes</item>
+        <item>1 hour</item>
+    </string-array>
     <string-array name="secret_changes">
         <item>Every 10 seconds</item>
         <item>Every 30 seconds</item>

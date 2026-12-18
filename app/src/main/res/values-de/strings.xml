@@ -223,7 +223,7 @@
     <string name="secret_title">Geheimes Hintergrundbild</string>
     <string name="secret_change">Wechseln</string>
     <string name="secret_transition">Übergang</string>
-    <string name="secret_add">+ Bilder hinzufügen</string>
+    <string name="secret_add">+ Bilder und Videos hinzufügen</string>
     <string name="secret_empty">Noch keine Bilder</string>
     <string name="secret_from">ab %1$s</string>
     <string name="secret_move_up">Nach oben</string>
@@ -243,6 +243,21 @@
     <string name="secret_edit_reset">Zurücksetzen</string>
     <string name="secret_edit_cancel">Abbrechen</string>
     <string name="secret_edit_done">Fertig</string>
+    <string name="secret_adding">Wird hinzugefügt …</string>
+    <string name="secret_kind_gif">GIF</string>
+    <string name="secret_kind_video">Video (ohne Ton)</string>
+    <string name="secret_hold">Dauer: %1$s</string>
+    <string-array name="secret_holds">
+        <item>Wie bei Wechseln</item>
+        <item>Ganze Länge</item>
+        <item>10 Sekunden</item>
+        <item>30 Sekunden</item>
+        <item>1 Minute</item>
+        <item>5 Minuten</item>
+        <item>15 Minuten</item>
+        <item>30 Minuten</item>
+        <item>1 Stunde</item>
+    </string-array>
     <string-array name="secret_changes">
         <item>Alle 10 Sekunden</item>
         <item>Alle 30 Sekunden</item>
