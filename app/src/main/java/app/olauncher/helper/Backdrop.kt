@@ -12,9 +12,9 @@ import kotlin.math.min
  */
 object Backdrop {
 
-    // ow x oh pixels for the whole screen (at a small size) around the pw x ph picture placed by fit
-    fun compose(photo: IntArray, pw: Int, ph: Int, ow: Int, oh: Int, fit: Int): IntArray {
-        val place = SecretSchedule.fitRect(pw, ph, ow.toFloat(), oh.toFloat(), fit)
+    // ow x oh pixels for the whole screen (at a small size) around the pw x ph picture at place
+    // (left, top, right, bottom in those pixels, see SecretSchedule.place)
+    fun compose(photo: IntArray, pw: Int, ph: Int, ow: Int, oh: Int, place: FloatArray): IntArray {
         val soft = photo.copyOf()
         boxBlur(soft, pw, ph, max(1, max(pw, ph) / 12), 2)
 

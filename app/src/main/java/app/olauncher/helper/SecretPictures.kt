@@ -18,6 +18,7 @@ import java.util.concurrent.Executors
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /**
  * The secret page's pictures: copies in the launcher's private storage, their list in prefs, and
@@ -29,13 +30,19 @@ object SecretPictures {
     private const val FIRST_VERSION_FILE = "secret_wallpaper"
     private const val SMALL_SIDE = 96
 
+    // Zoomed pictures are decoded at most this many screens of pixels; beyond that they are drawn larger
+    private const val MAX_SCREENS = 2f
+
     val worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
 
-    /** A decoded picture, with a small copy for the colours of the empty parts. */
-    class Frame(val photo: Bitmap, val small: Bitmap, val fit: Int) {
+    /** A decoded picture, with a small copy for the colours of the empty parts, and where it goes. */
+    class Frame(val photo: Bitmap, val small: Bitmap, val fit: Int, var zoom: Float, var x: Float, var y: Float) {
         var backdrop: Bitmap? = null
         var backdropFor = ""
+
+        // left, top, right, bottom of the picture on a w x h area
+        fun place(w: Float, h: Float) = SecretSchedule.place(photo.width, photo.height, w, h, fit, zoom, x, y)
     }
 
     fun file(context: Context, id: String) = File(File(context.filesDir, DIR), id)
@@ -86,53 +93,55 @@ object SecretPictures {
         }
     }
 
-    // Decodes a picture no bigger than a w x h screen needs for its fit (call on the worker)
-    fun decode(file: File, fit: Int, w: Int, h: Int): Frame? {
+    // Decodes a picture no bigger than a w x h screen needs for its fit and zoom (call on the worker)
+    fun decode(file: File, picture: SecretPicture, w: Int, h: Int): Frame? {
         if (!file.exists() || w <= 0 || h <= 0) return null
         val photo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             // ImageDecoder also turns camera photos the right way up
             ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
                 decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-                decoder.setTargetSampleSize(sampleSize(info.size.width, info.size.height, fit, w, h))
+                decoder.setTargetSampleSize(sampleSize(info.size.width, info.size.height, picture, w, h))
             }
         } else {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(file.path, bounds)
             val options = BitmapFactory.Options().apply {
-                inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, fit, w, h)
+                inSampleSize = sampleSize(bounds.outWidth, bounds.outHeight, picture, w, h)
             }
             BitmapFactory.decodeFile(file.path, options) ?: return null
         }
-        val sized = shrink(photo, fit, w, h)
+        val sized = shrink(photo, picture, w, h)
         val s = SMALL_SIDE.toFloat() / max(sized.width, sized.height)
         val small = Bitmap.createScaledBitmap(
             sized, max(1, (sized.width * s).roundToInt()), max(1, (sized.height * s).roundToInt()), true
         )
-        return Frame(sized, small, fit)
+        return Frame(sized, small, picture.fit, picture.zoom, picture.x, picture.y)
     }
 
-    // How much the picture is scaled for its fit; the larger of both ways round, as the
-    // header size may be before the photo is turned upright
-    private fun fitScale(pw: Int, ph: Int, fit: Int, w: Int, h: Int): Float {
+    // How much the picture is scaled for its fit and zoom, kept within MAX_SCREENS of pixels. Unless
+    // upright, the larger of both ways round, as the header size may be before the photo is turned
+    private fun shownScale(pw: Int, ph: Int, picture: SecretPicture, w: Int, h: Int, upright: Boolean = false): Float {
         fun scale(a: Int, b: Int): Float {
-            val r = SecretSchedule.fitRect(a, b, w.toFloat(), h.toFloat(), fit)
+            val r = SecretSchedule.fitRect(a, b, w.toFloat(), h.toFloat(), picture.fit)
             return (r[2] - r[0]) / a
         }
-        return max(scale(pw, ph), scale(ph, pw))
+        val zoom = picture.zoom.coerceIn(SecretSchedule.ZOOM_MIN, SecretSchedule.ZOOM_MAX)
+        val limit = sqrt(MAX_SCREENS * w * h / (pw.toFloat() * ph))
+        val fit = if (upright) scale(pw, ph) else max(scale(pw, ph), scale(ph, pw))
+        return min(fit * zoom, limit)
     }
 
-    private fun sampleSize(pw: Int, ph: Int, fit: Int, w: Int, h: Int): Int {
+    private fun sampleSize(pw: Int, ph: Int, picture: SecretPicture, w: Int, h: Int): Int {
         if (pw <= 0 || ph <= 0) return 1
-        val scale = fitScale(pw, ph, fit, w, h)
+        val scale = shownScale(pw, ph, picture, w, h)
         var sample = 1
         while (scale * sample * 2 <= 1f) sample *= 2
         return sample
     }
 
     // Scales a decoded picture down to the size it is shown at, when it is clearly larger
-    private fun shrink(photo: Bitmap, fit: Int, w: Int, h: Int): Bitmap {
-        val r = SecretSchedule.fitRect(photo.width, photo.height, w.toFloat(), h.toFloat(), fit)
-        val scale = min(1f, (r[2] - r[0]) / photo.width)
+    private fun shrink(photo: Bitmap, picture: SecretPicture, w: Int, h: Int): Bitmap {
+        val scale = min(1f, shownScale(photo.width, photo.height, picture, w, h, upright = true))
         if (scale > 0.85f) return photo
         return Bitmap.createScaledBitmap(
             photo, max(1, (photo.width * scale).roundToInt()), max(1, (photo.height * scale).roundToInt()), true

@@ -2,8 +2,18 @@ package app.olauncher.data
 
 import kotlin.math.max
 
-/** One picture of the secret page: its file id, how it fits the screen and, optionally, from when it shows. */
-data class SecretPicture(val id: String, val fit: Int = SecretSchedule.FIT_FILL, val startMinute: Int? = null)
+/**
+ * One picture of the secret page: its file id, how it fits the screen, optionally from when it shows,
+ * and your own zoom (times the fit) and shift (in screen widths and heights) on top of the fit.
+ */
+data class SecretPicture(
+    val id: String,
+    val fit: Int = SecretSchedule.FIT_FILL,
+    val startMinute: Int? = null,
+    val zoom: Float = 1f,
+    val x: Float = 0f,
+    val y: Float = 0f,
+)
 
 /**
  * Order, fit and timing of the secret page's pictures. Plain Kotlin so it can be unit tested.
@@ -24,6 +34,9 @@ object SecretSchedule {
     val BY_TIME = INTERVALS_SEC.size
     const val DEFAULT_CHANGE = 2 // every minute
 
+    const val ZOOM_MIN = 0.3f
+    const val ZOOM_MAX = 5f
+
     private const val DAY_MINUTES = 24 * 60
 
     // Where a pw x ph picture lands on a vw x vh screen: left, top, right, bottom, centred
@@ -36,6 +49,18 @@ object SecretSchedule {
         val w = pw * scale
         val h = ph * scale
         return floatArrayOf((vw - w) / 2, (vh - h) / 2, (vw + w) / 2, (vh + h) / 2)
+    }
+
+    // fitRect zoomed about the screen's centre and shifted by (x, y) screen sizes. The shift is
+    // held so the picture always covers the screen's centre
+    fun place(pw: Int, ph: Int, vw: Float, vh: Float, fit: Int, zoom: Float, x: Float, y: Float): FloatArray {
+        val base = fitRect(pw, ph, vw, vh, fit)
+        val z = zoom.coerceIn(ZOOM_MIN, ZOOM_MAX)
+        val w = (base[2] - base[0]) * z
+        val h = (base[3] - base[1]) * z
+        val cx = vw / 2 + (x * vw).coerceIn(-w / 2, w / 2)
+        val cy = vh / 2 + (y * vh).coerceIn(-h / 2, h / 2)
+        return floatArrayOf(cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2)
     }
 
     // Start of each picture in minutes after midnight: its own, or the day shared out in order
@@ -66,9 +91,10 @@ object SecretSchedule {
 
     private fun intervalMillis(change: Int) = INTERVALS_SEC[change.coerceIn(0, INTERVALS_SEC.size - 1)] * 1000
 
-    // Stored as one line per picture: id|fit|start (start empty when automatic)
+    // Stored as one line per picture: id|fit|start|zoom|x|y (start empty when automatic;
+    // lines from before zoom end after start)
     fun encode(pictures: List<SecretPicture>): String =
-        pictures.joinToString("\n") { "${it.id}|${it.fit}|${it.startMinute ?: ""}" }
+        pictures.joinToString("\n") { "${it.id}|${it.fit}|${it.startMinute ?: ""}|${it.zoom}|${it.x}|${it.y}" }
 
     fun decode(text: String?): List<SecretPicture> =
         text.orEmpty().lineSequence().mapNotNull { line ->
@@ -78,6 +104,11 @@ object SecretSchedule {
                 id = parts[0],
                 fit = parts[1].toIntOrNull()?.coerceIn(FIT_FILL, FIT_WIDTH) ?: FIT_FILL,
                 startMinute = parts[2].toIntOrNull()?.coerceIn(0, DAY_MINUTES - 1),
+                zoom = parts.number(3)?.coerceIn(ZOOM_MIN, ZOOM_MAX) ?: 1f,
+                x = parts.number(4)?.coerceIn(-ZOOM_MAX, ZOOM_MAX) ?: 0f,
+                y = parts.number(5)?.coerceIn(-ZOOM_MAX, ZOOM_MAX) ?: 0f,
             )
         }.toList()
+
+    private fun List<String>.number(i: Int) = getOrNull(i)?.toFloatOrNull()?.takeIf { it.isFinite() }
 }
