@@ -4,6 +4,10 @@ import app.olauncher.data.SecretSchedule.BY_TIME
 import app.olauncher.data.SecretSchedule.FIT_FILL
 import app.olauncher.data.SecretSchedule.FIT_HEIGHT
 import app.olauncher.data.SecretSchedule.FIT_WIDTH
+import app.olauncher.data.SecretSchedule.HOLD_CHANGE
+import app.olauncher.data.SecretSchedule.HOLD_LENGTH
+import app.olauncher.data.SecretSchedule.KIND_ANIMATED
+import app.olauncher.data.SecretSchedule.KIND_VIDEO
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -40,7 +44,7 @@ class SecretScheduleTest {
         assertEquals(1, SecretSchedule.indexAt(p, change, 60_000, 0))
         assertEquals(2, SecretSchedule.indexAt(p, change, 150_000, 0))
         assertEquals(0, SecretSchedule.indexAt(p, change, 180_000, 0))
-        assertEquals(59_000, SecretSchedule.delayToNext(change, 61_000))
+        assertEquals(59_000, SecretSchedule.slotAt(p, change, 61_000, 0)!!.remainingMs)
         assertEquals(-1, SecretSchedule.indexAt(emptyList(), change, 0, 0))
     }
 
@@ -58,7 +62,7 @@ class SecretScheduleTest {
         assertEquals(1, SecretSchedule.indexAt(p, BY_TIME, 0, 12 * 60))
         assertEquals(2, SecretSchedule.indexAt(p, BY_TIME, 0, 23 * 60))
         assertEquals(2, SecretSchedule.indexAt(p, BY_TIME, 0, 2 * 60)) // still yesterday evening's
-        assertEquals(60_000 - 5_000, SecretSchedule.delayToNext(BY_TIME, 125_000))
+        assertEquals(60_000L - 5_000, SecretSchedule.slotAt(p, BY_TIME, 125_000, 0)!!.remainingMs)
     }
 
     @Test
@@ -103,5 +107,37 @@ class SecretScheduleTest {
             listOf(SecretPicture("x", FIT_FILL, null, SecretSchedule.ZOOM_MAX, 0f, 0f)),
             SecretSchedule.decode("x|0||99|NaN|abc"),
         )
+    }
+
+    @Test
+    fun `a GIF or video stays for its length, or its own time`() {
+        val p = listOf(
+            SecretPicture("still"),
+            SecretPicture("video", kind = KIND_VIDEO, hold = HOLD_LENGTH, lengthMs = 12_500),
+            SecretPicture("gif", kind = KIND_ANIMATED, hold = 0, lengthMs = 2_000), // 10 seconds
+        )
+        val change = 2 // every minute: turns of 60 s, 12.5 s and 10 s, 82.5 s in all
+        assertEquals(0, SecretSchedule.indexAt(p, change, 59_999, 0))
+        val video = SecretSchedule.slotAt(p, change, 65_000, 0)!!
+        assertEquals(1, video.index)
+        assertEquals(5_000, video.offsetMs)
+        assertEquals(7_500, video.remainingMs)
+        assertEquals(2, SecretSchedule.indexAt(p, change, 72_500, 0))
+        assertEquals(0, SecretSchedule.indexAt(p, change, 82_500, 0))
+        // Very short ones stay at least a second; unknown length follows the change setting
+        assertEquals(1_000, SecretSchedule.holdMillis(SecretPicture("x", hold = HOLD_LENGTH, lengthMs = 80), change))
+        assertEquals(60_000, SecretSchedule.holdMillis(SecretPicture("x", hold = HOLD_LENGTH), change))
+    }
+
+    @Test
+    fun `kind, hold and length are kept`() {
+        val p = listOf(
+            SecretPicture("v", FIT_FILL, null, 1.2f, 0f, 0f, KIND_VIDEO, HOLD_LENGTH, 61_234),
+            SecretPicture("g", FIT_HEIGHT, 90, 1f, 0f, 0f, KIND_ANIMATED, 3, 1_500),
+            SecretPicture("s", kind = SecretSchedule.KIND_STILL, hold = HOLD_CHANGE),
+        )
+        assertEquals(p, SecretSchedule.decode(SecretSchedule.encode(p)))
+        assertEquals(listOf(SecretPicture("x", FIT_FILL, null, 1f, 0f, 0f)), SecretSchedule.decode("x|0||1.0|0.0|0.0"))
+        assertEquals(listOf(SecretPicture("x")), SecretSchedule.decode("x|0||1|0|0|7|99|-5"))
     }
 }

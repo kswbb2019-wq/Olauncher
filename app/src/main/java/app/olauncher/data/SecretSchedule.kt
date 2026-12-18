@@ -5,6 +5,7 @@ import kotlin.math.max
 /**
  * One picture of the secret page: its file id, how it fits the screen, optionally from when it shows,
  * and your own zoom (times the fit) and shift (in screen widths and heights) on top of the fit.
+ * GIFs and videos also keep their kind, their length and how long they stay (hold).
  */
 data class SecretPicture(
     val id: String,
@@ -13,6 +14,9 @@ data class SecretPicture(
     val zoom: Float = 1f,
     val x: Float = 0f,
     val y: Float = 0f,
+    val kind: Int = SecretSchedule.KIND_STILL,
+    val hold: Int = SecretSchedule.HOLD_CHANGE,
+    val lengthMs: Long = 0,
 )
 
 /**
@@ -33,6 +37,15 @@ object SecretSchedule {
     val INTERVALS_SEC = longArrayOf(10, 30, 60, 5 * 60, 15 * 60, 30 * 60, 60 * 60)
     val BY_TIME = INTERVALS_SEC.size
     const val DEFAULT_CHANGE = 2 // every minute
+
+    const val KIND_STILL = 0
+    const val KIND_ANIMATED = 1 // GIF or animated WebP
+    const val KIND_VIDEO = 2
+
+    // How long a picture stays when the change setting is an interval: 0-6 its own interval
+    // from INTERVALS_SEC, or one of these
+    const val HOLD_CHANGE = -1 // as the change setting
+    const val HOLD_LENGTH = -2 // its own length, for GIFs and videos
 
     const val ZOOM_MIN = 0.3f
     const val ZOOM_MAX = 5f
@@ -67,34 +80,47 @@ object SecretSchedule {
     fun startMinutes(pictures: List<SecretPicture>): IntArray =
         IntArray(pictures.size) { i -> pictures[i].startMinute ?: (i * DAY_MINUTES / pictures.size) }
 
-    // The picture to show now, or -1 when there is none
-    fun indexAt(pictures: List<SecretPicture>, change: Int, nowMillis: Long, minuteOfDay: Int): Int {
-        if (pictures.isEmpty()) return -1
+    /** The picture due: [offsetMs] into its turn, [remainingMs] left of it. */
+    class Slot(val index: Int, val offsetMs: Long, val remainingMs: Long)
+
+    // How long a picture stays on an interval setting
+    fun holdMillis(picture: SecretPicture, change: Int): Long = when {
+        picture.hold == HOLD_LENGTH && picture.lengthMs > 0 -> max(picture.lengthMs, 1000L)
+        picture.hold in INTERVALS_SEC.indices -> INTERVALS_SEC[picture.hold] * 1000
+        else -> intervalMillis(change)
+    }
+
+    // The picture to show now, or null when there is none. Turns follow each other from 1970 on, so the
+    // same moment always gives the same picture. By time, the next look is at the next minute
+    fun slotAt(pictures: List<SecretPicture>, change: Int, nowMillis: Long, minuteOfDay: Int): Slot? {
+        if (pictures.isEmpty()) return null
         if (change == BY_TIME) {
             val starts = startMinutes(pictures)
             var best = -1
             for (i in starts.indices) if (starts[i] <= minuteOfDay && (best < 0 || starts[i] > starts[best])) best = i
-            if (best >= 0) return best
             // Before every start: the latest one, still running from yesterday
-            for (i in starts.indices) if (best < 0 || starts[i] > starts[best]) best = i
-            return best
+            if (best < 0) for (i in starts.indices) if (best < 0 || starts[i] > starts[best]) best = i
+            return Slot(best, 0, 60_000L - nowMillis % 60_000L)
         }
-        val interval = intervalMillis(change)
-        return ((nowMillis / interval) % pictures.size).toInt()
+        val holds = LongArray(pictures.size) { holdMillis(pictures[it], change) }
+        var t = nowMillis.coerceAtLeast(0) % holds.sum()
+        for (i in holds.indices) {
+            if (t < holds[i]) return Slot(i, t, holds[i] - t)
+            t -= holds[i]
+        }
+        return Slot(0, 0, holds[0])
     }
 
-    // How long until the picture may change next
-    fun delayToNext(change: Int, nowMillis: Long): Long {
-        val step = if (change == BY_TIME) 60_000L else intervalMillis(change)
-        return step - nowMillis % step
-    }
+    fun indexAt(pictures: List<SecretPicture>, change: Int, nowMillis: Long, minuteOfDay: Int): Int =
+        slotAt(pictures, change, nowMillis, minuteOfDay)?.index ?: -1
 
     private fun intervalMillis(change: Int) = INTERVALS_SEC[change.coerceIn(0, INTERVALS_SEC.size - 1)] * 1000
 
-    // Stored as one line per picture: id|fit|start|zoom|x|y (start empty when automatic;
-    // lines from before zoom end after start)
-    fun encode(pictures: List<SecretPicture>): String =
-        pictures.joinToString("\n") { "${it.id}|${it.fit}|${it.startMinute ?: ""}|${it.zoom}|${it.x}|${it.y}" }
+    // Stored as one line per picture: id|fit|start|zoom|x|y|kind|hold|length (start empty when
+    // automatic; older lines end after start or y)
+    fun encode(pictures: List<SecretPicture>): String = pictures.joinToString("\n") {
+        "${it.id}|${it.fit}|${it.startMinute ?: ""}|${it.zoom}|${it.x}|${it.y}|${it.kind}|${it.hold}|${it.lengthMs}"
+    }
 
     fun decode(text: String?): List<SecretPicture> =
         text.orEmpty().lineSequence().mapNotNull { line ->
@@ -107,6 +133,9 @@ object SecretSchedule {
                 zoom = parts.number(3)?.coerceIn(ZOOM_MIN, ZOOM_MAX) ?: 1f,
                 x = parts.number(4)?.coerceIn(-ZOOM_MAX, ZOOM_MAX) ?: 0f,
                 y = parts.number(5)?.coerceIn(-ZOOM_MAX, ZOOM_MAX) ?: 0f,
+                kind = parts.getOrNull(6)?.toIntOrNull()?.takeIf { it in KIND_STILL..KIND_VIDEO } ?: KIND_STILL,
+                hold = parts.getOrNull(7)?.toIntOrNull()?.takeIf { it in HOLD_LENGTH until INTERVALS_SEC.size } ?: HOLD_CHANGE,
+                lengthMs = parts.getOrNull(8)?.toLongOrNull()?.coerceAtLeast(0) ?: 0,
             )
         }.toList()
 

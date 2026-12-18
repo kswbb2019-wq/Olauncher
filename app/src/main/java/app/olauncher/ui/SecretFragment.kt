@@ -19,8 +19,9 @@ import app.olauncher.helper.SecretPictures
 import java.util.Calendar
 
 /**
- * Secret page, one swipe further left than the widget screen. Shows your own pictures, changing
- * every so often or by the time of day. Long-press for its settings, swipe left to go back.
+ * Secret page, one swipe further left than the widget screen. Shows your own pictures, GIFs and
+ * videos, changing every so often (or after a GIF's or video's own length) or by the time of day.
+ * Long-press for its settings, swipe left to go back.
  * Asks for the password each time it is opened from the widget screen.
  */
 class SecretFragment : BaseFragment() {
@@ -85,8 +86,11 @@ class SecretFragment : BaseFragment() {
         update(animate = false)
     }
 
+    // Nothing keeps moving or playing while the page is away; onResume starts it again
     override fun onPause() {
+        loading++
         _binding?.secretWallpaper?.removeCallbacks(tick)
+        _binding?.secretWallpaper?.clear()
         super.onPause()
     }
 
@@ -103,17 +107,17 @@ class SecretFragment : BaseFragment() {
         val change = prefs.secretChange
         val now = System.currentTimeMillis()
         val clock = Calendar.getInstance()
-        val index = SecretSchedule.indexAt(
+        val slot = SecretSchedule.slotAt(
             pictures, change, now, clock.get(Calendar.HOUR_OF_DAY) * 60 + clock.get(Calendar.MINUTE)
         )
-        binding.secretHint.isVisible = index < 0
-        if (index < 0) {
+        binding.secretHint.isVisible = slot == null
+        if (slot == null) {
             shown = null
             view.show(null, SecretSchedule.TRANSITION_NONE)
             return
         }
-        if (pictures.size > 1) view.postDelayed(tick, SecretSchedule.delayToNext(change, now) + 50)
-        val picture = pictures[index]
+        if (pictures.size > 1) view.postDelayed(tick, slot.remainingMs + 50)
+        val picture = pictures[slot.index]
         if (picture == shown) return
         shown = picture
         val generation = ++loading
@@ -121,9 +125,13 @@ class SecretFragment : BaseFragment() {
         val w = view.width.takeIf { it > 0 } ?: metrics.widthPixels
         val h = view.height.takeIf { it > 0 } ?: metrics.heightPixels
         val file = SecretPictures.file(requireContext(), picture.id)
+        // A video kept for its own length ends with its turn; alone or by the clock it goes round
+        val loops = pictures.size == 1 || change == SecretSchedule.BY_TIME ||
+            picture.hold != SecretSchedule.HOLD_LENGTH || picture.lengthMs <= 0
+        val turnStart = now - slot.offsetMs
         SecretPictures.worker.execute {
             val frame = try {
-                SecretPictures.decode(file, picture, w, h)
+                SecretPictures.decode(file, picture, w, h, live = true, turnStart = turnStart, videoLoops = loops)
             } catch (e: Throwable) {
                 e.printStackTrace()
                 null

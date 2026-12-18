@@ -4,6 +4,11 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
+import android.graphics.Matrix
+import android.graphics.drawable.Animatable
+import android.graphics.drawable.AnimatedImageDrawable
+import android.graphics.drawable.Drawable
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -21,8 +26,9 @@ import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 /**
- * The secret page's pictures: copies in the launcher's private storage, their list in prefs, and
- * decoding them at the size the screen needs.
+ * The secret page's pictures, GIFs and videos: copies in the launcher's private storage, their list in
+ * prefs, and decoding them at the size the screen needs. A video is decoded as one still frame (its
+ * poster); SecretWallpaperView plays the file over it.
  */
 object SecretPictures {
 
@@ -36,13 +42,33 @@ object SecretPictures {
     val worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
 
-    /** A decoded picture, with a small copy for the colours of the empty parts, and where it goes. */
-    class Frame(val photo: Bitmap, val small: Bitmap, val fit: Int, var zoom: Float, var x: Float, var y: Float) {
+    /**
+     * A decoded picture, with a small copy for the colours of the empty parts, and where it goes.
+     * A GIF also brings its [animation]; a video its [video] file to play from [turnStart] (wall clock).
+     */
+    class Frame(
+        val photo: Bitmap,
+        val small: Bitmap,
+        val fit: Int,
+        var zoom: Float,
+        var x: Float,
+        var y: Float,
+        val animation: Drawable? = null,
+        val video: File? = null,
+        val videoLoops: Boolean = true,
+        val turnStart: Long = 0,
+    ) {
         var backdrop: Bitmap? = null
         var backdropFor = ""
 
         // left, top, right, bottom of the picture on a w x h area
         fun place(w: Float, h: Float) = SecretSchedule.place(photo.width, photo.height, w, h, fit, zoom, x, y)
+
+        // The same picture standing still on photo, such as a video's last frame
+        fun still(photo: Bitmap) = Frame(photo, small, fit, zoom, x, y).also {
+            it.backdrop = backdrop
+            it.backdropFor = backdropFor
+        }
     }
 
     fun file(context: Context, id: String) = File(File(context.filesDir, DIR), id)
@@ -70,11 +96,12 @@ object SecretPictures {
         file(context, id).delete()
     }
 
-    // Copies picked pictures in on the worker; done gets the ids that worked, on the main thread
-    fun add(context: Context, uris: List<Uri>, done: (List<String>) -> Unit) {
+    // Copies picked pictures and videos in on the worker; done gets the ones that worked, on the
+    // main thread. GIFs and videos stay for their whole length to begin with
+    fun add(context: Context, uris: List<Uri>, done: (List<SecretPicture>) -> Unit) {
         val app = context.applicationContext
         worker.execute {
-            val ids = uris.mapNotNull { uri ->
+            val added = uris.mapNotNull { uri ->
                 try {
                     val id = UUID.randomUUID().toString()
                     val target = file(app, id)
@@ -83,19 +110,80 @@ object SecretPictures {
                     val input = app.contentResolver.openInputStream(uri) ?: throw IOException("No stream")
                     input.use { source -> partial.outputStream().use { source.copyTo(it) } }
                     if (!partial.renameTo(target)) throw IOException("Rename failed")
-                    id
+                    describe(target, app.contentResolver.getType(uri), SecretPicture(id))
                 } catch (e: Exception) {
                     e.printStackTrace()
                     null
                 }
             }
-            main.post { done(ids) }
+            main.post { done(added) }
         }
     }
 
-    // Decodes a picture no bigger than a w x h screen needs for its fit and zoom (call on the worker)
-    fun decode(file: File, picture: SecretPicture, w: Int, h: Int): Frame? {
+    // Kind and length of a new file
+    private fun describe(file: File, mime: String?, picture: SecretPicture): SecretPicture {
+        if (mime?.startsWith("video/") == true || (mime == null && isVideo(file))) {
+            val length = retrieve(file) { it.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() }
+            return picture.copy(kind = SecretSchedule.KIND_VIDEO, hold = SecretSchedule.HOLD_LENGTH, lengthMs = length ?: 0)
+        }
+        val animation = try {
+            file.inputStream().buffered().use { AnimationLength.read(it) }
+        } catch (e: IOException) {
+            null
+        }
+        if (animation == null || !animation.animated) return picture
+        return picture.copy(kind = SecretSchedule.KIND_ANIMATED, hold = SecretSchedule.HOLD_LENGTH, lengthMs = animation.lengthMs)
+    }
+
+    private fun isVideo(file: File) = retrieve(file) {
+        it.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO) == "yes"
+    } == true
+
+    private fun <T> retrieve(file: File, read: (MediaMetadataRetriever) -> T?): T? {
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(file.path)
+            read(retriever)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        } finally {
+            try {
+                retriever.release()
+            } catch (e: Exception) {
+                // Nothing left to free
+            }
+        }
+    }
+
+    // Decodes a picture no bigger than a w x h screen needs for its fit and zoom (call on the worker).
+    // Live, a GIF comes with its animation and a video with its file, from turnStart on; otherwise
+    // both are their first frame, as for thumbnails
+    fun decode(
+        file: File,
+        picture: SecretPicture,
+        w: Int,
+        h: Int,
+        live: Boolean = false,
+        turnStart: Long = 0,
+        videoLoops: Boolean = true,
+    ): Frame? {
         if (!file.exists() || w <= 0 || h <= 0) return null
+        if (picture.kind == SecretSchedule.KIND_VIDEO) {
+            val at = if (live) (System.currentTimeMillis() - turnStart).coerceAtLeast(0) else 0
+            val poster = poster(file, at, w, h) ?: return null
+            return frame(poster, picture, w, h, video = if (live) file else null, videoLoops = videoLoops, turnStart = turnStart)
+        }
+        val animation = if (live && picture.kind == SecretSchedule.KIND_ANIMATED && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            try {
+                ImageDecoder.decodeDrawable(ImageDecoder.createSource(file)) { decoder, info, _ ->
+                    decoder.setTargetSampleSize(sampleSize(info.size.width, info.size.height, picture, w, h))
+                }.also { (it as? AnimatedImageDrawable)?.repeatCount = AnimatedImageDrawable.REPEAT_INFINITE }
+            } catch (e: Exception) {
+                e.printStackTrace()
+                null
+            }
+        } else null
         val photo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             // ImageDecoder also turns camera photos the right way up
             ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
@@ -110,12 +198,44 @@ object SecretPictures {
             }
             BitmapFactory.decodeFile(file.path, options) ?: return null
         }
+        return frame(photo, picture, w, h, animation = animation?.takeIf { it is Animatable })
+    }
+
+    private fun frame(
+        photo: Bitmap,
+        picture: SecretPicture,
+        w: Int,
+        h: Int,
+        animation: Drawable? = null,
+        video: File? = null,
+        videoLoops: Boolean = true,
+        turnStart: Long = 0,
+    ): Frame {
         val sized = shrink(photo, picture, w, h)
         val s = SMALL_SIDE.toFloat() / max(sized.width, sized.height)
         val small = Bitmap.createScaledBitmap(
             sized, max(1, (sized.width * s).roundToInt()), max(1, (sized.height * s).roundToInt()), true
         )
-        return Frame(sized, small, picture.fit, picture.zoom, picture.x, picture.y)
+        return Frame(sized, small, picture.fit, picture.zoom, picture.x, picture.y, animation, video, videoLoops, turnStart)
+    }
+
+    // A video's frame at atMs, the right way up, no bigger than the screen's longer side
+    private fun poster(file: File, atMs: Long, w: Int, h: Int): Bitmap? = retrieve(file) { retriever ->
+        val length = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0
+        val at = if (length > 0) atMs % length else 0
+        val side = max(w, h)
+        val frame = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1)
+            retriever.getScaledFrameAtTime(at * 1000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, side, side)
+        else retriever.getFrameAtTime(at * 1000, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+        frame ?: return@retrieve null
+        // Some devices give the frame as stored; turn it as the player will
+        val rotation = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toIntOrNull() ?: 0
+        val vw = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
+        val vh = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
+        val sideways = rotation % 180 != 0
+        val wide = if (sideways) vh > vw else vw > vh
+        if (rotation % 360 == 0 || vw == vh || (frame.width > frame.height) == wide) return@retrieve frame
+        Bitmap.createBitmap(frame, 0, 0, frame.width, frame.height, Matrix().apply { postRotate(rotation.toFloat()) }, true)
     }
 
     // How much the picture is scaled for its fit and zoom, kept within MAX_SCREENS of pixels. Unless

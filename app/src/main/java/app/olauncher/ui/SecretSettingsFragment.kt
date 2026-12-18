@@ -15,6 +15,7 @@ import android.widget.PopupMenu
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
@@ -54,14 +55,17 @@ class SecretSettingsFragment : BaseFragment() {
     private var _binding: FragmentSecretSettingsBinding? = null
     private val binding get() = _binding!!
 
-    private val pickImages = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
+    // Pictures, GIFs and videos; big videos take a moment to copy
+    private val pickImages = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia()) { uris ->
         viewModel.isSecretPickerOpen = false
         val context = context ?: return@registerForActivityResult
         if (uris.isEmpty() || !viewModel.isSecretUnlocked) return@registerForActivityResult
-        SecretPictures.add(context, uris) { ids ->
-            if (ids.size < uris.size) context.showToast(context.getString(R.string.secret_save_failed), Toast.LENGTH_LONG)
-            if (ids.isEmpty() || _binding == null) return@add
-            pictures.addAll(ids.map { SecretPicture(it) })
+        showAdding(true)
+        SecretPictures.add(context, uris) { added ->
+            showAdding(false)
+            if (added.size < uris.size) context.showToast(context.getString(R.string.secret_save_failed), Toast.LENGTH_LONG)
+            if (added.isEmpty() || _binding == null) return@add
+            pictures.addAll(added)
             saveAndShow()
         }
     }
@@ -154,11 +158,19 @@ class SecretSettingsFragment : BaseFragment() {
     private fun addPictures() {
         viewModel.isSecretPickerOpen = true
         try {
-            pickImages.launch("image/*")
+            pickImages.launch(
+                PickVisualMediaRequest.Builder().setMediaType(ActivityResultContracts.PickVisualMedia.ImageAndVideo).build()
+            )
         } catch (e: Exception) {
             viewModel.isSecretPickerOpen = false
             e.printStackTrace()
         }
+    }
+
+    private fun showAdding(adding: Boolean) {
+        val add = _binding?.secretAdd ?: return
+        add.isEnabled = !adding
+        add.setText(if (adding) R.string.secret_adding else R.string.secret_add)
     }
 
     private fun chooseChange() {
@@ -275,6 +287,26 @@ class SecretSettingsFragment : BaseFragment() {
         }
         texts.addView(fit)
         texts.addView(button(getString(R.string.secret_edit)) { edit(index) })
+        if (picture.kind != SecretSchedule.KIND_STILL) {
+            texts.addView(TextView(context).apply {
+                setTextAppearance(R.style.TextSmall)
+                val kind = getString(if (picture.kind == SecretSchedule.KIND_VIDEO) R.string.secret_kind_video else R.string.secret_kind_gif)
+                text = if (picture.lengthMs > 0) "$kind · ${length(picture.lengthMs)}" else kind
+                setPadding(12.dpToPx(), 4.dpToPx(), 12.dpToPx(), 4.dpToPx())
+            })
+            // By the clock each stays until the next start time instead
+            if (start == null) texts.addView(button(getString(R.string.secret_hold, holdName(picture))) { anchor ->
+                menu(anchor, resources.getStringArray(R.array.secret_holds)) { choice ->
+                    val hold = when (choice) {
+                        0 -> SecretSchedule.HOLD_CHANGE
+                        1 -> SecretSchedule.HOLD_LENGTH
+                        else -> choice - 2
+                    }
+                    pictures[index] = picture.copy(hold = hold)
+                    saveAndShow()
+                }
+            })
+        }
         if (start != null) {
             texts.addView(button(getString(R.string.secret_from, time(start))) {
                 TimePickerDialog(context, { _, hour, minute ->
@@ -310,6 +342,20 @@ class SecretSettingsFragment : BaseFragment() {
         if (to !in pictures.indices) return
         pictures.add(to, pictures.removeAt(from))
         saveAndShow()
+    }
+
+    private fun holdName(picture: SecretPicture): String {
+        val names = resources.getStringArray(R.array.secret_holds)
+        return when (picture.hold) {
+            SecretSchedule.HOLD_LENGTH -> names[1]
+            in SecretSchedule.INTERVALS_SEC.indices -> names[picture.hold + 2]
+            else -> names[0]
+        }
+    }
+
+    private fun length(ms: Long): String {
+        val seconds = (ms + 500) / 1000
+        return String.format(Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60)
     }
 
     private fun time(minute: Int) = String.format(Locale.ROOT, "%02d:%02d", minute / 60, minute % 60)
