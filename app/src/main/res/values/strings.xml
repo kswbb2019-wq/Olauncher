@@ -232,6 +232,7 @@
     <string name="tasks_today">Today ›</string>
     <string name="tasks_today_label">Today</string>
     <string name="tasks_show_on_home">Show on home screen</string>
+    <string name="tasks_rollover">Move unfinished tasks to the next Saturday (a day ends at 4 a.m.)</string>
     <string name="tasks_all">All tasks</string>
     <string name="tasks_empty">No tasks yet</string>
     <string name="tasks_add">Add task</string>

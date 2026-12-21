@@ -56,6 +56,8 @@ class Prefs(context: Context) {
     private val TASK_LOCAL_REVISION = "TASK_LOCAL_REVISION"
     private val TASK_SYNCED_REVISION = "TASK_SYNCED_REVISION"
     private val TASKS_ON_HOME = "TASKS_ON_HOME"
+    private val TASK_ROLLOVER = "TASK_ROLLOVER"
+    private val TASK_ROLLOVER_SINCE = "TASK_ROLLOVER_SINCE"
     private val ALBUM_ART_BACKGROUND = "ALBUM_ART_BACKGROUND"
     private val ALBUM_ART_STYLE = "ALBUM_ART_STYLE"
     private val ALBUM_ART_LYRICS = "ALBUM_ART_LYRICS"
@@ -305,6 +307,16 @@ class Prefs(context: Context) {
     var showTasksOnHome: Boolean
         get() = prefs.getBoolean(TASKS_ON_HOME, true)
         set(value) = prefs.edit { putBoolean(TASKS_ON_HOME, value) }
+
+    // Unfinished to-dos move to Saturday (TaskRollover), for days from taskRolloverSince on
+    var taskRollover: Boolean
+        get() = prefs.getBoolean(TASK_ROLLOVER, true)
+        set(value) = prefs.edit { putBoolean(TASK_ROLLOVER, value) }
+
+    // yyyy-MM-dd, empty until the first sync with the rule on
+    var taskRolloverSince: String
+        get() = prefs.getString(TASK_ROLLOVER_SINCE, "").orEmpty()
+        set(value) = prefs.edit { putString(TASK_ROLLOVER_SINCE, value) }
 
     // Cover of the playing song behind the home screen (needs notification access)
     var albumArtBackground: Boolean

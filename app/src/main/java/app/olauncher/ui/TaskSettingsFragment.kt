@@ -9,6 +9,7 @@ import androidx.navigation.fragment.findNavController
 import app.olauncher.R
 import app.olauncher.data.Constants
 import app.olauncher.data.Prefs
+import app.olauncher.data.TaskRollover
 import app.olauncher.data.TokenStore
 import app.olauncher.databinding.FragmentTaskSettingsBinding
 import app.olauncher.helper.TaskSync
@@ -37,6 +38,16 @@ class TaskSettingsFragment : BaseFragment() {
             prefs.showTasksOnHome = !prefs.showTasksOnHome
             populateTasksOnHome()
         }
+        populateRollover()
+        binding.tasksRollover.setOnClickListener {
+            prefs.taskRollover = !prefs.taskRollover
+            // Counts from yesterday on, so older leftovers stay where they are
+            prefs.taskRolloverSince = if (prefs.taskRollover)
+                TaskRollover.addDays(TaskRollover.today(System.currentTimeMillis()), -1).orEmpty()
+            else ""
+            populateRollover()
+            if (prefs.taskRollover) TaskSync.syncInBackground(requireContext())
+        }
         binding.tasksOpenAll.setOnClickListener {
             findNavController().navigate(R.id.action_taskSettingsFragment_to_tasksFragment)
         }
@@ -54,6 +65,10 @@ class TaskSettingsFragment : BaseFragment() {
             populateToken()
         }
         TaskSync.statusChanges.observe(viewLifecycleOwner) { populateStatus() }
+    }
+
+    private fun populateRollover() {
+        binding.tasksRollover.text = getString(if (prefs.taskRollover) R.string.on else R.string.off)
     }
 
     private fun populateTasksOnHome() {
