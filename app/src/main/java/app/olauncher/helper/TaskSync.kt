@@ -19,6 +19,7 @@ import app.olauncher.data.Task
 import app.olauncher.data.TaskJson
 import app.olauncher.data.TaskMerge
 import app.olauncher.data.TaskRepository
+import app.olauncher.data.TaskRollover
 import app.olauncher.data.TokenStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -127,7 +128,7 @@ object TaskSync {
                 var revision = 0L
                 val merged = TaskRepository.update(context) { local ->
                     revision = prefs.taskLocalRevision
-                    TaskMerge.merge(local, remote.tasks, System.currentTimeMillis())
+                    rollover(prefs, TaskMerge.merge(local, remote.tasks, System.currentTimeMillis()))
                 }
                 if (merged.toSet() == remote.tasks.toSet()) {
                     succeeded(prefs, remote.sha, revision)
@@ -158,6 +159,14 @@ object TaskSync {
             prefs.taskSyncStatus = Constants.TaskSyncStatus.ERROR
             false
         }
+    }
+
+    // Right after merging, so a task finished on another device is seen as finished first
+    private fun rollover(prefs: Prefs, tasks: List<Task>): List<Task> {
+        if (!prefs.taskRollover) return tasks
+        val today = TaskRollover.today(System.currentTimeMillis())
+        if (prefs.taskRolloverSince.isEmpty()) prefs.taskRolloverSince = TaskRollover.addDays(today, -1) ?: today
+        return TaskRollover.apply(tasks, today, prefs.taskRolloverSince, IsoTime.now())
     }
 
     private fun succeeded(prefs: Prefs, sha: String?, revision: Long) {

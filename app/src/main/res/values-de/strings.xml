@@ -202,6 +202,7 @@
     <string name="tasks_today">Heute ›</string>
     <string name="tasks_today_label">Heute</string>
     <string name="tasks_show_on_home">Auf dem Startbildschirm</string>
+    <string name="tasks_rollover">Unerledigtes auf den nächsten Samstag verschieben (der Tag endet um 4 Uhr)</string>
     <string name="tasks_all">Alle Aufgaben</string>
     <string name="tasks_empty">Noch keine Aufgaben</string>
     <string name="tasks_add">Aufgabe hinzufügen</string>
