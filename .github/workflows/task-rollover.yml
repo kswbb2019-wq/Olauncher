@@ -1,0 +1,39 @@
+name: Move unfinished tasks to Saturday
+
+# Every morning, unfinished tasks of past days in data/tasks.json move to the next
+# Saturday (see .github/scripts/task_rollover.py), whether or not the tablet syncs.
+on:
+  schedule:
+    - cron: '5 19 * * *'   # 04:05 Korean time, right after a to-do day ends
+    - cron: '17 1 * * *'   # 10:17 Korean time, in case the first run was skipped
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: task-rollover
+
+jobs:
+  rollover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: master
+
+      - name: Move tasks and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch -q origin master
+            git reset -q --hard origin/master
+            python3 .github/scripts/task_rollover.py data/tasks.json
+            if git diff --quiet -- data/tasks.json; then exit 0; fi
+            git commit -q -m "tasks: move unfinished ones to Saturday" -- data/tasks.json
+            # The launcher may have written the file meanwhile: start over from the new one
+            if git push -q origin HEAD:master; then exit 0; fi
+            sleep 10
+          done
+          exit 1
