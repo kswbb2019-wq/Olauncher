@@ -75,3 +75,4 @@ Thank you!
 5. 수정은 런처가 읽는 기본 브랜치(`master`)에 커밋한다. 다른 브랜치나 PR 에만 있으면 런처에 보이지 않는다
 6. 파일 맨 위 `updatedAt` 은 참고용이라 병합에 쓰이지 않는다
 7. 런처 설정 "Unerledigtes auf den nächsten Samstag verschieben" 이 켜져 있으면 (기본값 켜짐), 런처가 동기화할 때 지난 날짜의 끝내지 않은 할 일(`done: false`)을 그다음 토요일로 옮기고 `updatedAt` 을 갱신한다. 하루는 새벽 4시에 끝난다. 규칙을 켠 날의 전날부터 적용되어 그보다 오래된 할 일은 그대로 둔다
+8. 태블릿이 동기화하지 않아도 GitHub Actions `Move unfinished tasks to Saturday` (`.github/workflows/task-rollover.yml`) 가 매일 04:05 · 10:17(한국 시간)에 같은 규칙으로 `data/tasks.json` 을 고쳐 master 에 커밋한다. 2026-12-21 부터의 할 일만 옮긴다
