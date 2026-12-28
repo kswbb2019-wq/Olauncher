@@ -1,7 +1,7 @@
 """Moves unfinished tasks of past days in data/tasks.json to the next Saturday.
 
 Same rule as the launcher's TaskRollover, run by .github/workflows/task-rollover.yml every
-morning so it happens even when the tablet does not sync: a to-do day ends at 4 a.m. Korean
+hour so it happens even when the tablet does not sync: a to-do day ends at midnight Korean
 time, open tasks dated from SINCE up to before today go to the first Saturday after their
 day (or the coming Saturday when that one is already past) and get a new updatedAt.
 Only the date and updatedAt of those lines change, so the file keeps the launcher's format.
@@ -13,7 +13,7 @@ import re
 import sys
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
-DAY_START_HOUR = 4
+DAY_START_HOUR = 0
 SINCE = "2026-12-21"  # older leftovers stay where they are, like the launcher's rule
 SATURDAY = 5  # date.weekday()
 
