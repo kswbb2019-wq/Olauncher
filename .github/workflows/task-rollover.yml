@@ -1,11 +1,12 @@
 name: Move unfinished tasks to Saturday
 
-# Every morning, unfinished tasks of past days in data/tasks.json move to the next
+# Every hour, unfinished tasks of past days in data/tasks.json move to the next
 # Saturday (see .github/scripts/task_rollover.py), whether or not the tablet syncs.
 on:
   schedule:
-    - cron: '5 19 * * *'   # 04:05 Korean time, right after a to-do day ends
-    - cron: '17 1 * * *'   # 10:17 Korean time, in case the first run was skipped
+    # Every hour: GitHub often starts scheduled runs hours late, and a run with
+    # nothing to move changes nothing, so the first one after midnight does the work
+    - cron: '7 * * * *'
   workflow_dispatch:
 
 permissions:

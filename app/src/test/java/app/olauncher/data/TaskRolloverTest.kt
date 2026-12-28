@@ -10,11 +10,11 @@ class TaskRolloverTest {
         Task(id, date, null, id, null, null, done, deleted, "2026-12-01T00:00:00.000Z")
 
     @Test
-    fun `a to-do day ends at 4 in the morning`() {
+    fun `a to-do day ends at midnight`() {
         val seoul = TimeZone.getTimeZone("Asia/Seoul")
-        // 2026-12-22 03:59 and 04:00 in Seoul
-        assertEquals("2026-12-21", TaskRollover.today(1_797_879_540_000, seoul))
-        assertEquals("2026-12-22", TaskRollover.today(1_797_879_600_000, seoul))
+        // 2026-12-21 23:59 and 2026-12-22 00:00 in Seoul
+        assertEquals("2026-12-21", TaskRollover.today(1_797_865_140_000, seoul))
+        assertEquals("2026-12-22", TaskRollover.today(1_797_865_200_000, seoul))
     }
 
     @Test

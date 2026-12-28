@@ -8,15 +8,15 @@ import java.util.TimeZone
 
 /**
  * Unfinished to-dos of a past day move to the next Saturday (or to the coming Saturday when that
- * is already past). A to-do day ends at 4 in the morning, so late work still counts for the day.
+ * is already past). A to-do day ends at midnight.
  * Only days from [apply]'s since on move, so old leftovers from before the rule stay where they are.
  * Plain Kotlin so it can be unit tested.
  */
 object TaskRollover {
 
-    const val DAY_START_HOUR = 4
+    const val DAY_START_HOUR = 0
 
-    // yyyy-MM-dd of the to-do day at nowMillis: until 4 in the morning still the day before
+    // yyyy-MM-dd of the to-do day at nowMillis: until DAY_START_HOUR still the day before
     fun today(nowMillis: Long, zone: TimeZone = TimeZone.getDefault()): String {
         val calendar = Calendar.getInstance(zone, Locale.US)
         calendar.timeInMillis = nowMillis
