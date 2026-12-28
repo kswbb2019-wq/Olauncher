@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-28T00:48:42.034Z",
+  "updatedAt": "2026-12-28T08:40:29.877Z",
   "tasks": [
     { "id": "2026-11-16-hwaktong-1", "date": "2026-11-16", "time": null, "title": "확통 1h (1/2)", "note": "학원 과제", "tag": "3주전", "done": true, "deleted": false, "updatedAt": "2026-11-16T15:09:45.047Z" },
     { "id": "2026-11-16-hwaktong-2", "date": "2026-11-16", "time": null, "title": "확통 1h (2/2)", "note": "학원 과제", "tag": "3주전", "done": true, "deleted": false, "updatedAt": "2026-11-16T15:09:45.386Z" },
@@ -72,7 +72,7 @@
     { "id": "2026-12-28-kor-01", "date": "2026-12-28", "time": null, "title": "국어 화작·언매 3회 (약 1시간 50분)", "note": "1회 = 화작 11문항 + 언매 11문항 + 채점 5분. 시간제한은 두지 않고 회마다 걸린 시간만 적기", "tag": "학기 중", "done": false, "deleted": false, "updatedAt": "2026-12-28T00:46:18.000Z" },
     { "id": "2026-12-27-kor-01", "date": "2026-12-28", "time": null, "title": "국어 학원 과제 1/2 (30분~1시간)", "note": "학원 국어 과제 절반. 나머지 절반은 같은 주 목요일", "tag": "학기 중", "done": false, "deleted": false, "updatedAt": "2026-12-26T08:14:16.000Z" },
     { "id": "2026-12-22-kor-03", "date": "2026-12-28", "time": null, "title": "국어 고어 어휘·오답 기록 (20분)", "note": "고어 어휘장 10분 + 그날 오답의 태그와 한 줄 근거 10분", "tag": "보충", "done": false, "deleted": false, "updatedAt": "2026-12-26T08:14:16.000Z" },
-    { "id": "2026-12-28-math-gichul", "date": "2026-12-28", "time": null, "title": "수학 대수 기출 48~57 (10문항)", "note": "지수함수와 로그함수 PART 2 실전 테마 기출, 약 70분. 틀린 번호를 적어 두고 내일 같은 번호의 변형을 풀기", "tag": "수학", "done": false, "deleted": false, "updatedAt": "2026-12-28T00:43:33.000Z" },
+    { "id": "2026-12-28-math-gichul", "date": "2026-12-28", "time": null, "title": "수학 대수 기출 48~57 (10문항)", "note": "지수함수와 로그함수 PART 2 실전 테마 기출, 약 70분. 틀린 번호를 적어 두고 내일 같은 번호의 변형을 풀기", "tag": "수학", "done": true, "deleted": false, "updatedAt": "2026-12-28T08:39:33.180Z" },
     { "id": "2026-12-29-kor-01", "date": "2026-12-29", "time": null, "title": "국어 화작·언매 3회 (약 1시간 50분)", "note": "1회 = 화작 11문항 + 언매 11문항 + 채점 5분. 시간제한은 두지 않고 회마다 걸린 시간만 적기", "tag": "학기 중", "done": false, "deleted": false, "updatedAt": "2026-12-28T00:46:18.000Z" },
     { "id": "2026-12-29-kor-02", "date": "2026-12-29", "time": null, "title": "국어 문학 1회분 (40분)", "note": "사설 모의 문학 1회분. 시는 모든 선지를 답이라 보고 지문 근거로 증명하기(1/16까지만). 현대소설은 8분 안에 풀고(서술상 특징과 보기 문제 먼저) 채점 뒤 해당 부분 다시 읽기. 작품마다 정황 한 줄", "tag": "학기 중", "done": false, "deleted": false, "updatedAt": "2026-12-28T00:46:18.000Z" },
     { "id": "2026-12-29-kor-03", "date": "2026-12-29", "time": null, "title": "국어 고어 어휘·오답 기록 (20분)", "note": "고어 어휘장 10분 + 그날 오답의 태그와 한 줄 근거 10분", "tag": "학기 중", "done": false, "deleted": false, "updatedAt": "2026-12-18T15:46:22.000Z" },
