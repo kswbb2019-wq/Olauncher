@@ -30,3 +30,4 @@
 - 2026-12-21: 그날 끝내지 못한 할 일은 매일 그다음 토요일로 자동으로 옮김 (하루는 새벽 4시에 끝남, 동기화 직후 실행, 켠 날 전날부터 적용, 설정 > Unerledigtes auf den nächsten Samstag verschieben 으로 켜고 끄기)
 - 2026-12-26: 못 끝낸 할 일을 토요일로 옮기는 규칙을 태블릿과 상관없이 GitHub Actions 가 매일 새벽 4:05(한국 시간)에도 실행 (`.github/workflows/task-rollover.yml`, 12/22~12/25 미완료 10개를 12/26 으로 옮김)
 - 2026-12-29: 못 끝낸 할 일을 토요일로 옮기는 기준을 새벽 4시에서 자정으로 바꾸고, GitHub Actions 는 매시간 실행 (예약 실행이 몇 시간씩 늦게 시작돼서)
+- 2027-01-02: 공부 일정을 ChatGPT · Gemini 에서도 바꿀 수 있게 — `data/inbox/` 에 붙여넣은 변경안을 GitHub Actions 가 `data/tasks.json` 에 적용하고 `data/plan.md` 로 요약 (`.github/workflows/planner.yml`, `.github/scripts/planner.py`, `data/planner.json`), AI 지침은 `PLANNER.md` 와 `AGENTS.md`

@@ -1,0 +1,47 @@
+name: Apply plan changes
+
+# A change file in data/inbox/ (written by ChatGPT, Gemini or by hand, see PLANNER.md) is applied to
+# data/tasks.json, and data/plan.md is kept up to date for the next AI that reads it.
+on:
+  push:
+    branches: [ master ]
+    paths:
+      - 'data/inbox/**'
+      - 'data/tasks.json'
+      - 'data/planner.json'
+  # The hourly job pushes with the workflow token, which starts no push event
+  workflow_run:
+    workflows: [ "Move unfinished tasks to Saturday" ]
+    types: [ completed ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: planner
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: master
+
+      - name: Apply and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch -q origin master
+            git reset -q --hard origin/master
+            python3 .github/scripts/planner.py
+            git add -A data
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -q -m "plan: apply changes and refresh plan.md"
+            # The launcher may have written the file meanwhile: start over from the new one
+            if git push -q origin HEAD:master; then exit 0; fi
+            sleep 10
+          done
+          exit 1
