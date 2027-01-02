@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-02T02:02:07.121Z",
+  "updatedAt": "2027-01-02T02:47:38.527Z",
   "tasks": [
     { "id": "2026-11-16-hwaktong-1", "date": "2026-11-16", "time": null, "title": "확통 1h (1/2)", "note": "학원 과제", "tag": "3주전", "done": true, "deleted": false, "updatedAt": "2026-11-16T15:09:45.047Z" },
     { "id": "2026-11-16-hwaktong-2", "date": "2026-11-16", "time": null, "title": "확통 1h (2/2)", "note": "학원 과제", "tag": "3주전", "done": true, "deleted": false, "updatedAt": "2026-11-16T15:09:45.386Z" },
@@ -87,7 +87,7 @@
     { "id": "2026-12-28-kor-01", "date": "2027-01-02", "time": null, "title": "국어 화작·언매 1회 (약 40분)", "note": "1회 = 화작 11문항 + 언매 11문항 + 채점 5분. 시간제한은 두지 않고 회마다 걸린 시간만 적기", "tag": "보충", "done": false, "deleted": false, "updatedAt": "2027-01-01T23:52:18.544Z" },
     { "id": "2027-01-03-kor-01", "date": "2027-01-02", "time": null, "title": "국어 주간 점검 (20분)", "note": "오답 태그 집계, 세트 시간 기록 확인, 다음 주 의식할 원칙 하나 정하기", "tag": "점검", "done": false, "deleted": true, "updatedAt": "2027-01-02T01:27:40.000Z" },
     { "id": "2026-12-30-math-byeon", "date": "2027-01-02", "time": null, "title": "수학 미적분 DAY 2 변형 22~31 (10문항)", "note": "함수의 극한과 연속 PART 2 테마 01~02 변형, 약 70분. 먼저 어제 기출에서 틀린 문제를 다시 풀고 같은 번호의 변형 풀기", "tag": "수학", "done": true, "deleted": false, "updatedAt": "2027-01-02T01:50:28.127Z" },
-    { "id": "2026-12-30-math-gichul", "date": "2027-01-02", "time": null, "title": "수학 대수 DAY 5 기출 58~71 (14문항)", "note": "지수함수와 로그함수 PART 2 테마 03 기출, 약 100분. 틀린 번호를 적어 두고 월요일에 같은 번호의 변형을 풀기", "tag": "수학", "done": false, "deleted": false, "updatedAt": "2027-01-02T01:24:05.000Z" },
+    { "id": "2026-12-30-math-gichul", "date": "2027-01-02", "time": null, "title": "수학 대수 DAY 5 기출 58~71 (14문항)", "note": "지수함수와 로그함수 PART 2 테마 03 기출, 약 100분. 틀린 번호를 적어 두고 월요일에 같은 번호의 변형을 풀기", "tag": "수학", "done": true, "deleted": false, "updatedAt": "2027-01-02T02:46:59.806Z" },
     { "id": "2027-01-02-math-m2-gichul", "date": "2027-01-02", "time": null, "title": "수학 미적분 DAY 2 기출 32~35 (4문항)", "note": "함수의 극한과 연속 PART 2 테마 01~02 기출, 약 30분. 틀린 번호를 적어 두고 월요일에 같은 번호의 변형을 풀기", "tag": "수학", "done": true, "deleted": false, "updatedAt": "2027-01-02T02:01:36.639Z" },
     { "id": "2027-01-04-kor-01", "date": "2027-01-04", "time": null, "title": "국어 문법 파이널(⑤) 시작", "note": "이번 주부터 수능형 문제를 매일 풀기", "tag": "점검", "done": false, "deleted": false, "updatedAt": "2026-12-18T15:46:22.000Z" },
     { "id": "2027-01-04-kor-02", "date": "2027-01-04", "time": null, "title": "국어 화작·언매 7회 (약 4시간 30분)", "note": "1회 = 화작 11문항 + 언매 11문항 + 채점 5분. 시간제한은 두지 않고 회마다 걸린 시간만 적기", "tag": "1월", "done": false, "deleted": false, "updatedAt": "2026-12-28T00:46:18.000Z" },
